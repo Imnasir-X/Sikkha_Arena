@@ -248,7 +248,7 @@ def run(
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 
     summary = {
-        "benchmark": "banglaedu-bench",
+        "benchmark": "sikkha-arena",
         "harness_version": __version__,
         "prompt_version": PROMPT_VERSION,
         "judge": judge.name if judge else None,

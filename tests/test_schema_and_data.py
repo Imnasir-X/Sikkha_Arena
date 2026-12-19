@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from banglaedu_bench import CANARY
-from banglaedu_bench.loader import DEV_PATH, TEST_PATH, load_jsonl
-from banglaedu_bench.schema import validate_item, validate_items
-from banglaedu_bench.verify import check_items, safe_eval
+from sikkha_arena import CANARY
+from sikkha_arena.loader import DEV_PATH, TEST_PATH, load_jsonl
+from sikkha_arena.schema import validate_item, validate_items
+from sikkha_arena.verify import check_items, safe_eval
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -95,7 +95,7 @@ def test_test_split_is_gitignored():
 def test_commitments_match_private_split():
     if not TEST_PATH.exists():
         pytest.skip("private split not present")
-    from banglaedu_bench.loader import item_hash
+    from sikkha_arena.loader import item_hash
 
     lines = [
         ln

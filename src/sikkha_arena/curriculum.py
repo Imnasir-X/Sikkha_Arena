@@ -486,7 +486,7 @@ def render_subjects_markdown() -> str:
         "",
         "Class 5 through college (class 11–12). Science, commerce (ব্যবসায় শিক্ষা)",
         "and arts (মানবিক) are all first-class. A slot with no question file yet is",
-        "still a slot: `banglaedu-bench coverage` prints the empty ones.",
+        "still a slot: `sikkha-arena coverage` prints the empty ones.",
         "",
         "College subjects of two papers use paper 1 in class 11 and paper 2 in class 12.",
         "ICT at HSC is one paper. Class 5 has MCQ and short answer only.",

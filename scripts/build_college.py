@@ -16,17 +16,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench import CANARY  # noqa: E402
-from banglaedu_bench.curriculum import SUBJECTS  # noqa: E402
-from banglaedu_bench.loader import COLLEGE_PATH, write_jsonl  # noqa: E402
-from banglaedu_bench.schema import validate_items  # noqa: E402
-from banglaedu_bench.verify import check_items  # noqa: E402
+from sikkha_arena import CANARY  # noqa: E402
+from sikkha_arena.curriculum import SUBJECTS  # noqa: E402
+from sikkha_arena.loader import COLLEGE_PATH, write_jsonl  # noqa: E402
+from sikkha_arena.schema import validate_items  # noqa: E402
+from sikkha_arena.verify import check_items  # noqa: E402
 
 VERSION = "0.2.0"
 CREATED = "2026-11-13"
 DATA_LICENSE = "CC BY 4.0"
 LICENSE = DATA_LICENSE
-AUTHOR = "BanglaEdu Bench maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
+AUTHOR = "Sikkha_Arena maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
 LABELS = ("ক", "খ", "গ", "ঘ")
 
 
@@ -82,7 +82,7 @@ class Bank:
             "source": {
                 "type": "original_syllabus_aligned",
                 "citation": (
-                    f"Original item written for BanglaEdu Bench college seed ({CREATED}); "
+                    f"Original item written for Sikkha_Arena college seed ({CREATED}); "
                     f"aligned to the NCTB HSC syllabus for {name}, class {meta['classes']}"
                     f"{paper}, chapter {meta['chapter']} '{meta['title']}'. "
                     "Not copied from any textbook exercise or education-board question paper."

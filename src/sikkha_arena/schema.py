@@ -1,4 +1,4 @@
-"""Item schema and validator for BanglaEdu Bench JSONL files.
+"""Item schema and validator for Sikkha_Arena JSONL files.
 
 Dependency-free on purpose. `schema/item.schema.json` documents the shape for
 other tools; this module is the source of truth and also enforces cross-field

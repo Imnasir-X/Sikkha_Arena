@@ -1,4 +1,4 @@
-"""Load and filter BanglaEdu Bench JSONL files."""
+"""Load and filter Sikkha_Arena JSONL files."""
 
 from __future__ import annotations
 

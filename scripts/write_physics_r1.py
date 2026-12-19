@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench.loader import DEV_PATH, load_jsonl  # noqa: E402
-from banglaedu_bench.review import export_sheet, read_sheet, sheet_columns  # noqa: E402
+from sikkha_arena.loader import DEV_PATH, load_jsonl  # noqa: E402
+from sikkha_arena.review import export_sheet, read_sheet, sheet_columns  # noqa: E402
 
 OUT = ROOT / "review" / "physics_dev_r1.csv"
 NAME = "technical-audit"

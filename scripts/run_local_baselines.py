@@ -16,13 +16,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench.baselines import (  # noqa: E402
+from sikkha_arena.baselines import (  # noqa: E402
     LOCAL_PROVIDERS,
     probe,
     public_report,
     write_blocked,
 )
-from banglaedu_bench.loader import TEST_PATH  # noqa: E402
+from sikkha_arena.loader import TEST_PATH  # noqa: E402
 
 COMMITMENTS = ROOT / "data" / "dev" / "test_commitments.txt"
 REPORT = ROOT / "review" / "baselines_public_report.md"
@@ -62,10 +62,10 @@ def main() -> int:
 
 def _run(status: dict) -> None:
     """Score the private split on local servers. Not used while probe blocks."""
-    from banglaedu_bench.adapters import make_adapter
-    from banglaedu_bench.grounding import make_grounding
-    from banglaedu_bench.harness import run
-    from banglaedu_bench.protocol import MAX_TOKENS, TEMPERATURE
+    from sikkha_arena.adapters import make_adapter
+    from sikkha_arena.grounding import make_grounding
+    from sikkha_arena.harness import run
+    from sikkha_arena.protocol import MAX_TOKENS, TEMPERATURE
 
     bundle = status["mcp_bundle"]
     scores: dict[tuple[str, str], dict] = {}

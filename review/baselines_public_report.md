@@ -1,4 +1,4 @@
-# BanglaEdu Bench public baseline report
+# Sikkha_Arena public baseline report
 
 Temperature 0, 1024 tokens. The private test split is not sent to a
 third-party API. Primary, junior, SSC, and college are separate columns.

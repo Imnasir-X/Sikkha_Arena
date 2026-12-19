@@ -1,4 +1,4 @@
-# BanglaEdu Bench v0.1: build report (2026-11-07)
+# Sikkha_Arena v0.1: build report (2026-11-07)
 
 Built locally; the public repo holds the code, the dev split and the test commitments only.
 No Hugging Face upload, no paid API calls. Scope follows the owner spec (shared with the
@@ -23,7 +23,7 @@ Full table with links: `docs/research.md`. In short:
 
 ## 2. What was built
 
-* Python package `banglaedu-bench` 0.1.0 (stdlib only at runtime): schema validator,
+* Python package `sikkha-arena` 0.1.0 (stdlib only at runtime): schema validator,
   loader, Bangla normaliser, MCQ parser (ক/খ/গ/ঘ, A-D, 1-4, ১-৪), numeric extraction
   (Bangla digits, ×10ⁿ, superscripts, fractions) with tolerance, safe recomputation of
   keys, pluggable rubric-based LLM judge, adapters (mock-oracle/random/constant/grounded/

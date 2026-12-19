@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench.adapters import make_adapter  # noqa: E402
-from banglaedu_bench.baselines import port_open  # noqa: E402
-from banglaedu_bench.calibration import make_sheet, read_sheet, run_calibration  # noqa: E402
-from banglaedu_bench.harness import run  # noqa: E402
-from banglaedu_bench.judge import Judge  # noqa: E402
-from banglaedu_bench.loader import COLLEGE_PATH, DEV_PATH, JUNIOR_PATH, PRIMARY_PATH  # noqa: E402
+from sikkha_arena.adapters import make_adapter  # noqa: E402
+from sikkha_arena.baselines import port_open  # noqa: E402
+from sikkha_arena.calibration import make_sheet, read_sheet, run_calibration  # noqa: E402
+from sikkha_arena.harness import run  # noqa: E402
+from sikkha_arena.judge import Judge  # noqa: E402
+from sikkha_arena.loader import COLLEGE_PATH, DEV_PATH, JUNIOR_PATH, PRIMARY_PATH  # noqa: E402
 
 SHEET = ROOT / "review" / "judge_calibration_pending.csv"
 STATUS = ROOT / "review" / "judge_calibration_status.json"

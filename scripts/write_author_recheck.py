@@ -15,13 +15,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench.loader import (  # noqa: E402
+from sikkha_arena.loader import (  # noqa: E402
     COLLEGE_PATH,
     JUNIOR_PATH,
     PRIMARY_PATH,
     load_jsonl,
 )
-from banglaedu_bench.review import export_sheet, read_sheet, sheet_columns  # noqa: E402
+from sikkha_arena.review import export_sheet, read_sheet, sheet_columns  # noqa: E402
 
 NAME = "author-recheck"
 BASE_NOTE = (

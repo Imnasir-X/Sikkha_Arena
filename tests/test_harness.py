@@ -1,11 +1,11 @@
 import json
 
-from banglaedu_bench.adapters import make_adapter
-from banglaedu_bench.grounding import BundleGrounding, make_grounding
-from banglaedu_bench.harness import run
-from banglaedu_bench.judge import Judge
-from banglaedu_bench.leaderboard import build_rows, collect, to_markdown
-from banglaedu_bench.loader import DEV_PATH
+from sikkha_arena.adapters import make_adapter
+from sikkha_arena.grounding import BundleGrounding, make_grounding
+from sikkha_arena.harness import run
+from sikkha_arena.judge import Judge
+from sikkha_arena.leaderboard import build_rows, collect, to_markdown
+from sikkha_arena.loader import DEV_PATH
 
 BUNDLE = {
     "dataset": "nctb-data",

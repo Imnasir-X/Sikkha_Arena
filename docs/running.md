@@ -2,15 +2,15 @@
 
 ```bash
 uv sync                                   # Python 3.10+
-uv run banglaedu-bench validate dev       # schema + recomputed numeric keys
-uv run banglaedu-bench run --model mock-oracle --split dev   # offline smoke test (100%)
+uv run sikkha-arena validate dev       # schema + recomputed numeric keys
+uv run sikkha-arena run --model mock-oracle --split dev   # offline smoke test (100%)
 ```
 
 ## Local and free options
 
 | Option | Cost | Command |
 |---|---|---|
-| **Ollama** (local) | free, runs on your machine | `ollama pull qwen2.5:7b` then `uv run banglaedu-bench run --model ollama:qwen2.5:7b --split dev` |
+| **Ollama** (local) | free, runs on your machine | `ollama pull qwen2.5:7b` then `uv run sikkha-arena run --model ollama:qwen2.5:7b --split dev` |
 | **vLLM** (local GPU) | free | `vllm serve <hf-model>` then `--model vllm:<hf-model>` |
 | **llama.cpp / LM Studio** | free | start the OpenAI-compatible server, then `--model openai-compat:<name> --base-url http://localhost:8080/v1` |
 | **OpenRouter `:free` models** | free tier, rate-limited; needs an account key | `export OPENROUTER_API_KEY=...` then `--model openrouter:<model>:free` |
@@ -27,14 +27,14 @@ Notes
 
 ```bash
 # baseline
-uv run banglaedu-bench run --model ollama:qwen2.5:7b --split test
+uv run sikkha-arena run --model ollama:qwen2.5:7b --split test
 # grounded, live MCP server (stdio)
-uv run banglaedu-bench run --model ollama:qwen2.5:7b --split test --grounding search \
+uv run sikkha-arena run --model ollama:qwen2.5:7b --split test --grounding search \
     --mcp-command "node ../nctb-mcp/dist/cli.js"
 # grounded, offline bundle
-uv run banglaedu-bench run --model ollama:qwen2.5:7b --split test --grounding search \
+uv run sikkha-arena run --model ollama:qwen2.5:7b --split test --grounding search \
     --mcp-bundle ../nctb-shared/data/physics-9-10/physics-9-10-bn.json
-uv run banglaedu-bench leaderboard --split test
+uv run sikkha-arena leaderboard --split test
 ```
 
 If the server's tools are named differently, pass `--mcp-search-tool`,
@@ -43,7 +43,7 @@ If the server's tools are named differently, pass `--mcp-search-tool`,
 ## Judge
 
 ```bash
-uv run banglaedu-bench run --model ollama:qwen2.5:7b --split test --judge ollama:gemma2:9b
+uv run sikkha-arena run --model ollama:qwen2.5:7b --split test --judge ollama:gemma2:9b
 ```
 
 Then calibrate it (`docs/review.md` § judge calibration) before publishing judged numbers.

@@ -2,13 +2,13 @@ import csv
 
 import pytest
 
-from banglaedu_bench.adapters import make_adapter
-from banglaedu_bench.agreement import cohens_kappa, percent_agreement
-from banglaedu_bench.calibration import SHEET_COLS, agreement_stats, make_sheet, run_calibration
-from banglaedu_bench.harness import run
-from banglaedu_bench.judge import Judge, parse_judge_score
-from banglaedu_bench.loader import DEV_PATH, load_jsonl
-from banglaedu_bench.review import (
+from sikkha_arena.adapters import make_adapter
+from sikkha_arena.agreement import cohens_kappa, percent_agreement
+from sikkha_arena.calibration import SHEET_COLS, agreement_stats, make_sheet, run_calibration
+from sikkha_arena.harness import run
+from sikkha_arena.judge import Judge, parse_judge_score
+from sikkha_arena.loader import DEV_PATH, load_jsonl
+from sikkha_arena.review import (
     agreement_report,
     apply_reviews,
     export_sheet,
@@ -16,7 +16,7 @@ from banglaedu_bench.review import (
     read_sheet,
     sheet_columns,
 )
-from banglaedu_bench.schema import validate_items
+from sikkha_arena.schema import validate_items
 
 
 def test_kappa_known_values():

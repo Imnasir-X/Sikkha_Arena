@@ -26,11 +26,11 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
       - name: Validate public dev split (schema + recomputed numeric keys)
-        run: uv run banglaedu-bench validate dev college primary junior
+        run: uv run sikkha-arena validate dev college primary junior
       - name: Tests
         # The private test split is not in the repo; tests that need it skip.
         run: uv run pytest
       - name: Harness smoke test (offline mock model, no API keys)
         run: |
-          uv run banglaedu-bench run --model mock-oracle --split dev --out /tmp/results
-          uv run banglaedu-bench leaderboard --results /tmp/results --split dev --out /tmp/lb
+          uv run sikkha-arena run --model mock-oracle --split dev --out /tmp/results
+          uv run sikkha-arena leaderboard --results /tmp/results --split dev --out /tmp/lb

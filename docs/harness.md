@@ -64,7 +64,7 @@ line as a board grade F. `pass` and `pass_pct` stay empty for a band until
 every item of that band in the run is verified. Primary, junior, SSC and
 college are all still empty, because no band is fully verified.
 
-`banglaedu-bench coverage` shows every subject slot, including the empty ones.
+`sikkha-arena coverage` shows every subject slot, including the empty ones.
 An empty college slot is a missing question, not a model failure.
 
 ## What this is not

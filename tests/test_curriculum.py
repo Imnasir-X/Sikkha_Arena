@@ -2,9 +2,9 @@
 
 import json
 
-from banglaedu_bench import CANARY
-from banglaedu_bench.adapters import make_adapter
-from banglaedu_bench.curriculum import (
+from sikkha_arena import CANARY
+from sikkha_arena.adapters import make_adapter
+from sikkha_arena.curriculum import (
     BAND_ID,
     STREAMS,
     SUBJECTS,
@@ -13,12 +13,12 @@ from banglaedu_bench.curriculum import (
     coverage,
     render_subjects_markdown,
 )
-from banglaedu_bench.harness import run, summarize
-from banglaedu_bench.judge import Judge
-from banglaedu_bench.loader import DEV_PATH
-from banglaedu_bench.prompts import system_for
-from banglaedu_bench.protocol import left_the_machine
-from banglaedu_bench.schema import validate_item, validate_items
+from sikkha_arena.harness import run, summarize
+from sikkha_arena.judge import Judge
+from sikkha_arena.loader import DEV_PATH
+from sikkha_arena.prompts import system_for
+from sikkha_arena.protocol import left_the_machine
+from sikkha_arena.schema import validate_item, validate_items
 
 ROOT_DOCS = DEV_PATH.parents[2] / "docs" / "subjects.md"
 
@@ -248,8 +248,8 @@ def test_errors_are_not_counted_as_wrong_answers():
 
 
 def test_checked_items_on_protocol_are_comparable_until_the_canary_leaks():
-    from banglaedu_bench import CANARY_GUID
-    from banglaedu_bench.protocol import threshold_block
+    from sikkha_arena import CANARY_GUID
+    from sikkha_arena.protocol import threshold_block
 
     class Model:
         temperature = 0.0

@@ -1,4 +1,4 @@
-# BanglaEdu Bench
+# Sikkha_Arena
 
 An open benchmark that tests how well large language models answer **Bangladesh NCTB
 curriculum questions in Bangla**. v0.1: **Class 9-10 Physics (পদার্থবিজ্ঞান)**, 2026
@@ -16,9 +16,9 @@ questions with all four parts (ক জ্ঞান, খ অনুধাবন, �
 > and [docs/licensing.md](docs/licensing.md).
 
 ```bash
-uv run banglaedu-bench subjects          # every subject, class and stream
-uv run banglaedu-bench coverage dev      # which of those slots have questions
-uv run banglaedu-bench run --model mock-oracle --split dev
+uv run sikkha-arena subjects          # every subject, class and stream
+uv run sikkha-arena coverage dev      # which of those slots have questions
+uv run sikkha-arena run --model mock-oracle --split dev
 ```
 
 A comparable run uses temperature 0 and 1024 tokens. The judge must be a different
@@ -28,7 +28,7 @@ college), then stream and subject. One average is not a pass.
 ## Why
 
 Existing Bangla benchmarks are mostly scraped MCQ banks or extractive QA over textbook
-text. BanglaEdu Bench adds: original items with exact citations, NCTB topic ids shared
+text. Sikkha_Arena adds: original items with exact citations, NCTB topic ids shared
 with the [nctb-mcp](../nctb-mcp) data layer, creative questions with marking rubrics, a
 calibrated LLM judge, two-reviewer agreement, a private test split with a canary, and a
 with-vs-without-MCP grounding comparison. See [docs/research.md](docs/research.md).
@@ -37,13 +37,13 @@ with-vs-without-MCP grounding comparison. See [docs/research.md](docs/research.m
 
 ```bash
 uv sync
-uv run banglaedu-bench validate dev college primary junior  # schema + numeric keys
-uv run banglaedu-bench stats dev
-uv run banglaedu-bench run --model mock-oracle --split dev     # offline, 100%
-uv run banglaedu-bench run --model ollama:qwen2.5:7b --split dev   # free, local
-uv run banglaedu-bench run --model ollama:qwen2.5:7b --split dev --grounding search \
+uv run sikkha-arena validate dev college primary junior  # schema + numeric keys
+uv run sikkha-arena stats dev
+uv run sikkha-arena run --model mock-oracle --split dev     # offline, 100%
+uv run sikkha-arena run --model ollama:qwen2.5:7b --split dev   # free, local
+uv run sikkha-arena run --model ollama:qwen2.5:7b --split dev --grounding search \
     --mcp-bundle ../nctb-shared/data/physics-9-10/physics-9-10-bn.json
-uv run banglaedu-bench leaderboard --split dev
+uv run sikkha-arena leaderboard --split dev
 ```
 
 No paid API is required. See [docs/running.md](docs/running.md) for Ollama, vLLM,
@@ -53,7 +53,7 @@ llama.cpp and OpenRouter free models.
 
 | Path | What |
 |---|---|
-| `src/banglaedu_bench/` | schema, scorers, adapters, judge, harness, MCP grounding, leaderboard, review and calibration tools |
+| `src/sikkha_arena/` | schema, scorers, adapters, judge, harness, MCP grounding, leaderboard, review and calibration tools |
 | `data/dev/dev.jsonl` | public physics dev split (28 items) |
 | `data/dev/college.jsonl` | public college seed (43 items, schema 0.2, unverified) |
 | `data/dev/primary.jsonl` | public class 5 seed (unverified, provisional topic ids) |

@@ -5,11 +5,11 @@ import importlib.util
 import json
 from pathlib import Path
 
-from banglaedu_bench.baselines import probe, public_report, refusal
-from banglaedu_bench.calibration import judge_decision
-from banglaedu_bench.cli import main
-from banglaedu_bench.loader import COLLEGE_PATH, JUNIOR_PATH, PRIMARY_PATH, load_jsonl
-from banglaedu_bench.review import apply_reviews, read_sheet
+from sikkha_arena.baselines import probe, public_report, refusal
+from sikkha_arena.calibration import judge_decision
+from sikkha_arena.cli import main
+from sikkha_arena.loader import COLLEGE_PATH, JUNIOR_PATH, PRIMARY_PATH, load_jsonl
+from sikkha_arena.review import apply_reviews, read_sheet
 
 ROOT = Path(__file__).resolve().parents[1]
 

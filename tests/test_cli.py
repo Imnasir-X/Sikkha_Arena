@@ -1,4 +1,4 @@
-from banglaedu_bench.cli import main
+from sikkha_arena.cli import main
 
 
 def test_validate_dev():

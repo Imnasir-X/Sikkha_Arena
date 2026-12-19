@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Imnasir-X/banglaedu-bench/schema/item.schema.json",
-  "title": "BanglaEdu Bench item (schema 0.1 legacy physics, or 0.2 any subject)",
-  "description": "Documentation of the item shape. src/banglaedu_bench/schema.py is authoritative. Schema 0.1 is the Class 9-10 physics seed (id bebench-phy-001). Schema 0.2 is class 5-12 and every subject in src/banglaedu_bench/curriculum.py, with stream and, for college two-paper subjects, paper 1 in class 11 and paper 2 in class 12.",
+  "$id": "https://github.com/Imnasir-X/sikkha-arena/schema/item.schema.json",
+  "title": "Sikkha_Arena item (schema 0.1 legacy physics, or 0.2 any subject)",
+  "description": "Documentation of the item shape. src/sikkha_arena/schema.py is authoritative. Schema 0.1 is the Class 9-10 physics seed (id bebench-phy-001). Schema 0.2 is class 5-12 and every subject in src/sikkha_arena/curriculum.py, with stream and, for college two-paper subjects, paper 1 in class 11 and paper 2 in class 12.",
   "type": "object",
   "required": [
     "id",

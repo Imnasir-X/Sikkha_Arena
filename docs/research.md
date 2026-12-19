@@ -5,7 +5,7 @@ what I could not confirm from a primary source.
 
 ## 1. Existing Bangla / Bengali evaluation resources
 
-| Resource | What it is | Size | Source of questions | Licence (as found) | Relevance to BanglaEdu Bench |
+| Resource | What it is | Size | Source of questions | Licence (as found) | Relevance to Sikkha_Arena |
 |---|---|---|---|---|---|
 | **BLUB** (with BanglaBERT) | Bangla NLU suite (classification, NER, NLI, extractive QA) | 4 tasks | Annotated NLP corpora | see paper | Encoder-era NLU, not curriculum QA. [arXiv 2101.00204](https://arxiv.org/abs/2101.00204) |
 | **BanglaBench** (COLING 2025) | LLMs vs fine-tuned models on Bangla NLP tasks | — | Existing NLP datasets | see repo | General NLP tasks, not school curriculum. [GitHub](https://github.com/satak100/BanglaBench) |
@@ -22,7 +22,7 @@ what I could not confirm from a primary source.
 | **SOMADHAN** | Bengali math word problems | — | — | see paper | Math reasoning only. [arXiv 2505.21354](https://arxiv.org/abs/2505.21354) |
 | **NCTB_MCQ** (nayemislamzr) | NCTB MCQ collection on Hugging Face | — | not documented | not stated | Provenance unclear. |
 
-## 2. The gap BanglaEdu Bench fills
+## 2. The gap Sikkha_Arena fills
 
 None of the above combines all of these:
 

@@ -14,16 +14,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench import CANARY  # noqa: E402
-from banglaedu_bench.curriculum import SUBJECTS  # noqa: E402
-from banglaedu_bench.loader import JUNIOR_PATH, PRIMARY_PATH, write_jsonl  # noqa: E402
-from banglaedu_bench.schema import validate_items  # noqa: E402
-from banglaedu_bench.verify import check_items  # noqa: E402
+from sikkha_arena import CANARY  # noqa: E402
+from sikkha_arena.curriculum import SUBJECTS  # noqa: E402
+from sikkha_arena.loader import JUNIOR_PATH, PRIMARY_PATH, write_jsonl  # noqa: E402
+from sikkha_arena.schema import validate_items  # noqa: E402
+from sikkha_arena.verify import check_items  # noqa: E402
 
 VERSION = "0.2.0"
 CREATED = "2026-11-13"
 DATA_LICENSE = "CC BY 4.0"
-AUTHOR = "BanglaEdu Bench maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
+AUTHOR = "Sikkha_Arena maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
 LABELS = ("ক", "খ", "গ", "ঘ")
 
 
@@ -64,7 +64,7 @@ class Bank:
             "source": {
                 "type": "original_syllabus_aligned",
                 "citation": (
-                    f"Original item written for BanglaEdu Bench school seed ({CREATED}); "
+                    f"Original item written for Sikkha_Arena school seed ({CREATED}); "
                     f"aligned to the NCTB {name} syllabus, class {classes}, "
                     f"chapter {chapter} '{title}'. "
                     "Not copied from any textbook exercise or education-board question paper."

@@ -1,4 +1,4 @@
-"""Command-line interface: `banglaedu-bench <command> ...`."""
+"""Command-line interface: `sikkha-arena <command> ...`."""
 
 from __future__ import annotations
 
@@ -249,7 +249,7 @@ def cmd_commit(a) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="banglaedu-bench", description=__doc__)
+    p = argparse.ArgumentParser(prog="sikkha-arena", description=__doc__)
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
 

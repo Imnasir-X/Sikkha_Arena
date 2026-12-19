@@ -18,7 +18,7 @@ An adjudicator (the owner or a third teacher) settles disagreements.
 
 ## 2. Item review (two-reviewer sheet)
 
-1. Export: `uv run banglaedu-bench review-export` writes
+1. Export: `uv run sikkha-arena review-export` writes
    `data/private/review/review_sheet.csv` (all 80 items, **private: contains test
    items**). `review/review_sheet_dev.csv` holds the 28 dev items only.
 2. Import into Google Sheets (File → Import → Upload; separator: comma; UTF-8). Share it
@@ -37,14 +37,14 @@ An adjudicator (the owner or a third teacher) settles disagreements.
    | `rN_notes` | free text | exact corrections |
 
 4. Download as CSV and compute agreement:
-   `uv run banglaedu-bench review-agreement sheet.csv --out review/agreement_report.json`
+   `uv run sikkha-arena review-agreement sheet.csv --out review/agreement_report.json`
    (percent agreement and Cohen's kappa for verdict and each yes/no field, plus how many
    rows need adjudication). Publish this report with the release.
 5. Adjudicate rows where verdicts differ (`adjudicator`, `final_verdict`, `final_notes`).
 6. Make the corrections in `data/private/source/` (never hand-edit the JSONL), rebuild
    with `uv run python scripts/build_seed.py`, re-export, and re-review revised items.
 7. Apply verdicts:
-   `uv run banglaedu-bench review-apply sheet.csv --split dev` (and `--split test`). An
+   `uv run sikkha-arena review-apply sheet.csv --split dev` (and `--split test`). An
    item is `verified=true` when both reviewers say accept and answer_correct=yes, or the
    adjudicator says accept. Release only verified items (`load_items(..., verified_only=True)`).
 
@@ -73,12 +73,12 @@ Arabic slots stay empty until a subject teacher writes them.
 ## 3. Judge calibration (50 human-scored answers)
 
 1. Run 2-3 real models on dev or test so there are real answers to grade.
-2. `uv run banglaedu-bench calib-sheet --split test --predictions results/*/predictions.jsonl --n 50`
+2. `uv run sikkha-arena calib-sheet --split test --predictions results/*/predictions.jsonl --n 50`
    samples 50 written answers (short explanatory answers and srijonshil ক/খ parts) into
    `data/private/review/judge_calibration_sheet.csv`.
 3. A teacher fills `human_score` (integer, 0..max_marks) and `human_grader`, without seeing
    any judge output. Ideally a second teacher grades too, for a human-human baseline.
-4. `uv run banglaedu-bench calib-run data/private/review/judge_calibration_sheet.csv --judge ollama:<model> --report review/judge_calibration_report.json`
+4. `uv run sikkha-arena calib-run data/private/review/judge_calibration_sheet.csv --judge ollama:<model> --report review/judge_calibration_report.json`
 5. Accept the judge if at least 50 answers were compared, pass/fail kappa ≥ 0.6, and
    within-1-mark agreement ≥ 90%. `calib-run` prints `judge not accepted` and exits 2
    when that bar is missed. Change the judge model or prompt (bump `JUDGE_PROMPT_VERSION`)

@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from banglaedu_bench.grounding import _char_ngrams, _title  # noqa: E402
+from sikkha_arena.grounding import _char_ngrams, _title  # noqa: E402
 
 MAP = ROOT / "data" / "topic_ids.csv"
 

@@ -64,7 +64,7 @@ def build_rows(summaries: list[dict], split: str) -> list[dict]:
 
 def to_markdown(rows: list[dict], split: str) -> str:
     out = [
-        f"## BanglaEdu Bench — {split} split",
+        f"## Sikkha_Arena — {split} split",
         "",
         "Scores are % of available marks. Read them by class band: primary (5), junior (6–8),",
         "SSC (9–10) and college HSC (11–12). One average is not a pass. MCQ is exact match;",

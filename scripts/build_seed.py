@@ -26,18 +26,18 @@ sys.path.insert(0, str(ROOT / "data" / "private" / "source"))
 from seed_items import CHAPTERS, MCQ, SHORT, TOPICS  # noqa: E402
 from seed_srijonshil import SRIJONSHIL  # noqa: E402
 
-from banglaedu_bench import CANARY  # noqa: E402
-from banglaedu_bench.loader import item_hash, write_jsonl  # noqa: E402
-from banglaedu_bench.normalize import BN_LABELS  # noqa: E402
-from banglaedu_bench.normalize import ascii_to_bn_digits as bn  # noqa: E402
-from banglaedu_bench.schema import SRIJONSHIL_PARTS, validate_items  # noqa: E402
-from banglaedu_bench.verify import check_items, safe_eval  # noqa: E402
+from sikkha_arena import CANARY  # noqa: E402
+from sikkha_arena.loader import item_hash, write_jsonl  # noqa: E402
+from sikkha_arena.normalize import BN_LABELS  # noqa: E402
+from sikkha_arena.normalize import ascii_to_bn_digits as bn  # noqa: E402
+from sikkha_arena.schema import SRIJONSHIL_PARTS, validate_items  # noqa: E402
+from sikkha_arena.verify import check_items, safe_eval  # noqa: E402
 
 VERSION = "0.1.0"
 CREATED = "2026-11-07"
-AUTHOR = "BanglaEdu Bench maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
+AUTHOR = "Sikkha_Arena maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
 CITATION = (
-    "Original item written for BanglaEdu Bench v0.1 ({created}); aligned to the NCTB "
+    "Original item written for Sikkha_Arena v0.1 ({created}); aligned to the NCTB "
     "Class 9-10 Physics (পদার্থবিজ্ঞান) textbook, 2026 edition, chapter {ch} '{title}'. "
     "Not copied from any textbook exercise or education-board question paper."
 )
@@ -239,7 +239,7 @@ def main() -> int:
     write_jsonl(ROOT / "data" / "dev" / "dev.jsonl", dev)
     write_jsonl(ROOT / "data" / "private" / "test.jsonl", test)
     (ROOT / "data" / "dev" / "test_commitments.txt").write_text(
-        "# SHA-256 of each private test item's canonical JSON (banglaedu_bench.loader.item_hash).\n"
+        "# SHA-256 of each private test item's canonical JSON (sikkha_arena.loader.item_hash).\n"
         f"# {CANARY}\n" + "".join(f"{it['id']}  sha256:{item_hash(it)}\n" for it in test),
         encoding="utf-8",
     )

@@ -39,7 +39,7 @@ class StdioMCPClient:
             {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": {"name": "banglaedu-bench", "version": "0.1.0"},
+                "clientInfo": {"name": "sikkha-arena", "version": "0.1.0"},
             },
         )
         self._notify("notifications/initialized", {})

@@ -1,4 +1,4 @@
-## BanglaEdu Bench v0.1 — dev split (Class 9-10 Physics, Bangla)
+## Sikkha_Arena v0.1 — dev split (Class 9-10 Physics, Bangla)
 
 Scores are % of available marks. MCQ is exact match; numeric answers use tolerance; written answers use the named judge. Δ = with MCP (search grounding) minus without.
 

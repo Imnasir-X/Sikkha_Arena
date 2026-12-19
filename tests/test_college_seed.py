@@ -3,14 +3,14 @@
 import importlib.util
 from pathlib import Path
 
-from banglaedu_bench.adapters import make_adapter
-from banglaedu_bench.curriculum import SUBJECTS
-from banglaedu_bench.harness import run
-from banglaedu_bench.loader import COLLEGE_PATH, DEV_PATH, JUNIOR_PATH, PRIMARY_PATH, load_jsonl
-from banglaedu_bench.protocol import PASS_PCT, threshold_block
-from banglaedu_bench.review import apply_reviews, read_sheet
-from banglaedu_bench.schema import validate_items
-from banglaedu_bench.verify import check_items
+from sikkha_arena.adapters import make_adapter
+from sikkha_arena.curriculum import SUBJECTS
+from sikkha_arena.harness import run
+from sikkha_arena.loader import COLLEGE_PATH, DEV_PATH, JUNIOR_PATH, PRIMARY_PATH, load_jsonl
+from sikkha_arena.protocol import PASS_PCT, threshold_block
+from sikkha_arena.review import apply_reviews, read_sheet
+from sikkha_arena.schema import validate_items
+from sikkha_arena.verify import check_items
 
 ROOT = Path(__file__).resolve().parents[1]
 R1 = ROOT / "review" / "physics_dev_r1.csv"

@@ -61,7 +61,7 @@ class OpenAICompatAdapter(Adapter):
             raise RuntimeError(f"Set {key_env} to use {provider}")
         headers = {}
         if provider == "openrouter":
-            headers = {"HTTP-Referer": "https://github.com/Imnasir-X", "X-Title": "BanglaEdu Bench"}
+            headers = {"HTTP-Referer": "https://github.com/Imnasir-X", "X-Title": "Sikkha_Arena"}
         return cls(
             model, base_url, api_key, extra_headers=headers, name=f"{provider}:{model}", **kwargs
         )

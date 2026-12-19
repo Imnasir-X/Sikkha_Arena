@@ -82,7 +82,7 @@ def canary_echoes(preds: list[dict]) -> int:
     A public dev set can leak into training. A reply that repeats the canary
     is contamination, and that run is not a comparable score.
     """
-    from banglaedu_bench import CANARY_GUID
+    from sikkha_arena import CANARY_GUID
 
     n = 0
     for pred in preds:

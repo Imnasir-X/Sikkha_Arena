@@ -1,12 +1,12 @@
 import pytest
 
-from banglaedu_bench.normalize import (
+from sikkha_arena.normalize import (
     ascii_to_bn_digits,
     bn_to_ascii_digits,
     label_index,
     normalize_text,
 )
-from banglaedu_bench.scoring import (
+from sikkha_arena.scoring import (
     extract_numbers,
     numeric_match,
     parse_mcq,

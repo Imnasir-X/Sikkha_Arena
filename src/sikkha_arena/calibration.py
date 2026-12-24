@@ -19,11 +19,12 @@ from collections import defaultdict
 from pathlib import Path
 
 from .agreement import cohens_kappa, interpret_kappa, percent_agreement
+from .curriculum import describe, exam_label
 from .judge import Judge
 from .loader import load_jsonl
 
 SHEET_COLS = [
-    "unit_id", "item_id", "part", "model", "question", "reference_answer", "marking_rubric",
+    "unit_id", "item_id", "part", "model", "exam", "question", "reference_answer", "marking_rubric",
     "max_marks", "model_answer", "human_score", "human_grader", "judge_score", "judge_raw",
 ]  # fmt: skip
 
@@ -58,6 +59,8 @@ def _unit(it: dict, part: dict | None, answer: str, model: str) -> dict:
         "item_id": it["id"],
         "part": label,
         "model": model,
+        # The judge prompt names the exam, so calibration has to name the same one.
+        "exam": exam_label(describe(it)),
         "question": q,
         "reference_answer": src["answer_key"]["text"],
         "marking_rubric": json.dumps(src["marking_rubric"], ensure_ascii=False),
@@ -166,6 +169,11 @@ def judge_decision(report: dict) -> dict:
     kappa = report.get("pass_fail_kappa")
     if kappa is None or kappa < MIN_PASS_FAIL_KAPPA:
         reasons.append("pass/fail kappa is below 0.6")
+    if report.get("n_without_exam"):
+        reasons.append(
+            f"{report['n_without_exam']} rows have no exam, so the judge saw a different "
+            "prompt from a real run; fill the exam column"
+        )
     within = report.get("within_1_mark_pct")
     if within is None or within < MIN_WITHIN_1_PCT:
         reasons.append("within-1-mark agreement is below 90%")
@@ -185,6 +193,7 @@ def run_calibration(sheet: str | Path, judge: Judge, out_csv: str | Path | None 
             json.loads(r["marking_rubric"]),
             m,
             r["model_answer"],
+            exam=r.get("exam") or "",
         )
         r["judge_score"] = "" if score is None else score
         r["judge_raw"] = raw[:500]
@@ -198,6 +207,11 @@ def run_calibration(sheet: str | Path, judge: Judge, out_csv: str | Path | None 
             "judge": judge.name,
             "n_rows": len(rows),
             "n_human_scored": sum(1 for r in rows if str(r.get("human_score", "")).strip()),
+            "n_without_exam": sum(
+                1
+                for r in rows
+                if str(r.get("human_score", "")).strip() and not (r.get("exam") or "").strip()
+            ),
             **agreement_stats(human, jud, mx),
         }
     )

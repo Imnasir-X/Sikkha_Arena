@@ -127,7 +127,9 @@ def cmd_run(a) -> int:
         else make_grounding("none")
     )
     safe = a.model.replace("/", "_").replace(":", "_")
-    out = Path(a.out) / f"{a.split}__{safe}__{a.grounding}"
+    # Judged and unjudged runs are different results, so they get different folders.
+    judged = "__judge-" + a.judge.replace("/", "_").replace(":", "_") if a.judge else ""
+    out = Path(a.out) / f"{a.split}__{safe}__{a.grounding}{judged}"
     try:
         summary = run(
             resolve_split(a.split),
@@ -155,7 +157,9 @@ def cmd_run(a) -> int:
             "by_band": summary["threshold"]["by_band"],
             "comparable": summary["threshold"]["comparable"],
             "threshold_status": summary["threshold"]["status"],
+            "not_comparable_because": summary["threshold"]["reasons"],
             "n_errors": summary["n_errors"],
+            "n_judge_errors": summary["n_judge_errors"],
             "n_unparsed": summary["n_unparsed"],
         }
     )

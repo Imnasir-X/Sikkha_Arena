@@ -76,6 +76,8 @@ Arabic slots stay empty until a subject teacher writes them.
 2. `uv run sikkha-arena calib-sheet --split test --predictions results/*/predictions.jsonl --n 50`
    samples 50 written answers (short explanatory answers and srijonshil ক/খ parts) into
    `data/private/review/judge_calibration_sheet.csv`.
+   The `exam` column names the class and subject the judge is told about. Leave it as is:
+   without it the judge is tested on a different prompt from a real run, and is not accepted.
 3. A teacher fills `human_score` (integer, 0..max_marks) and `human_grader`, without seeing
    any judge output. Ideally a second teacher grades too, for a human-human baseline.
 4. `uv run sikkha-arena calib-run data/private/review/judge_calibration_sheet.csv --judge ollama:<model> --report review/judge_calibration_report.json`

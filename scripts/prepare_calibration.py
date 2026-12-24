@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from sikkha_arena.adapters import make_adapter  # noqa: E402
-from sikkha_arena.baselines import port_open  # noqa: E402
 from sikkha_arena.calibration import make_sheet, read_sheet, run_calibration  # noqa: E402
 from sikkha_arena.harness import run  # noqa: E402
 from sikkha_arena.judge import Judge  # noqa: E402
@@ -36,7 +35,6 @@ PUBLIC = (
 
 
 def main() -> int:
-    real_local = port_open("127.0.0.1", 11434) or port_open("127.0.0.1", 8000)
     splits = list(PUBLIC[:2])
     with tempfile.TemporaryDirectory() as tmp:
         n, used = _sample(Path(tmp), splits)
@@ -51,7 +49,7 @@ def main() -> int:
     status = {
         "accepted": decision["decision"]["accepted"],
         "reasons": decision["decision"]["reasons"],
-        "real_local_models": real_local,
+        "real_local_models": False,  # every reply here comes from MOCKS
         "models": list(MOCKS),
         "model_note": (
             "Offline mocks, because no local model server was used for these replies. "

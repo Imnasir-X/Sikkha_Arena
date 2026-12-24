@@ -41,7 +41,14 @@ The judge must be a different model from the one under test. The run refuses
 otherwise. Written answers with no judge stay `needs_judge` and are left out of
 the percent. A creative item whose every part still needs a judge is left out
 the same way. An API or runtime error is `method: error` and is also left out.
-It is not scored as a wrong answer.
+It is not scored as a wrong answer. A judge that fails or replies without a score is
+`judge_error`, counted in `n_judge_errors` and left out too. A run with any
+failure, or one cut short by `--limit`, is not comparable and has no pass result.
+Run the same command again to retry only the failures.
+
+A rerun reuses a saved answer only if the item, prompt, scoring version, model
+settings, grounding and judge are unchanged. Answers it replaces are kept in
+`predictions.old-N.jsonl`. A judged run has its own `__judge-<judge>` folder.
 
 A reply that repeats the canary GUID is contamination. `threshold.comparable`
 is false for that run.
@@ -57,7 +64,7 @@ is false for that run.
 - `threshold.status` is `unverified_seed` while any item is still unchecked,
   and `not_comparable` when a checked set still broke the protocol
 - `threshold.comparable`, false until every item in the run is two-reviewer
-  verified and the protocol was followed
+  verified, every item was run without a failure, and the protocol was followed
 
 The pass line is 33 percent of the marks that were actually scored, the same
 line as a board grade F. `pass` and `pass_pct` stay empty for a band until

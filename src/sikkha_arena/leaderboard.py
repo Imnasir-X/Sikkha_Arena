@@ -57,6 +57,9 @@ def build_rows(summaries: list[dict], split: str) -> list[dict]:
             "n_verified_items": ref.get("n_verified_items"),
             "comparable": (ref.get("threshold") or {}).get("comparable"),
         }
+        row["n_failed"] = sum(
+            s.get("n_errors", 0) + s.get("n_judge_errors", 0) for s in modes.values()
+        )
         rows.append(row)
     rows.sort(key=lambda r: -(r["overall_no_mcp"] or r["overall_mcp_search"] or 0))
     return rows
@@ -107,6 +110,14 @@ def to_markdown(rows: list[dict], split: str) -> str:
                 + " | ".join(_fmt(r["chapters"].get(c)) for c in chapters)
                 + " |"
             )
+    broken = [r for r in rows if r.get("n_failed")]
+    if broken:
+        out += [
+            "",
+            "> Incomplete runs: "
+            + ", ".join(f"{r['model']} ({r['n_failed']} failed)" for r in broken)
+            + ". Their percentages leave out the failed answers. Rerun before comparing them.",
+        ]
     if rows and not any(r["n_verified_items"] for r in rows):
         out += [
             "",

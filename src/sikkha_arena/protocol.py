@@ -17,6 +17,8 @@ TEMPERATURE = 0.0
 MAX_TOKENS = 1024
 # Bangladesh board grade F is below 33 percent. Used only after a band is checked.
 PASS_PCT = 33.0
+# Answers with no score: never counted as right or wrong.
+UNSCORED = frozenset({"needs_judge", "judge_error", "error"})
 _LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
 
 
@@ -56,7 +58,7 @@ def bootstrap_ci(preds: list[dict], *, rounds: int = 1000, seed: int = 0) -> lis
     """
     pairs = []
     for pred in preds:
-        if pred.get("method") in {"needs_judge", "error"}:
+        if pred.get("method") in UNSCORED:
             continue
         maximum = pred.get("max_marks") or 0
         if maximum <= 0:
@@ -95,7 +97,19 @@ def canary_echoes(preds: list[dict]) -> int:
     return n
 
 
-def threshold_block(items: list[dict], preds: list[dict], model, by_band: dict) -> dict:
+def failed_units(pred: dict) -> int:
+    """Answers in this record that a request or the judge failed to score."""
+    return int(pred.get("method") in {"error", "judge_error"}) + pred.get("n_parts_judge_error", 0)
+
+
+def threshold_block(
+    items: list[dict],
+    preds: list[dict],
+    model,
+    by_band: dict,
+    *,
+    n_available: int | None = None,
+) -> dict:
     """What a published pass would require. The physics seed does not meet it."""
     n_verified = sum(1 for item in items if item.get("verified") is True)
     reasons = []
@@ -108,6 +122,16 @@ def threshold_block(items: list[dict], preds: list[dict], model, by_band: dict) 
     echoes = canary_echoes(preds)
     if echoes:
         reasons.append(f"{echoes} replies echoed the canary; treat the run as contaminated")
+    failed = [pred for pred in preds if failed_units(pred)]
+    if failed:
+        reasons.append(
+            f"{len(failed)} of {len(preds)} items failed (model or judge errors); rerun to finish"
+        )
+    partial = n_available is not None and len(items) < n_available
+    if partial:
+        reasons.append(f"only {len(items)} of {n_available} items in the split were run")
+    # A failure with no band recorded could belong to any of them.
+    failed_bands = {pred.get("class_band") for pred in failed}
     grouped: dict[str, list] = {name: [] for name in BAND_ORDER}
     for item in items:
         band = class_band(item.get("class_level")) if isinstance(item, dict) else None
@@ -118,6 +142,8 @@ def threshold_block(items: list[dict], preds: list[dict], model, by_band: dict) 
         bucket = by_band.get(name) or {}
         group = grouped[name]
         checked = bool(group) and all(item.get("verified") is True for item in group)
+        if partial or name in failed_bands or None in failed_bands:
+            checked = False
         pct = bucket.get("pct")
         passed = None
         if checked and pct is not None:
@@ -141,7 +167,7 @@ def threshold_block(items: list[dict], preds: list[dict], model, by_band: dict) 
             "Report primary (class 5), junior (6–8), SSC (9–10) and college HSC (11–12) "
             "separately, and inside each band by stream and subject. One average is not a pass. "
             "The pass line is 33 percent of scored marks, and it is filled in only for a band "
-            "whose every item in the run is verified. Otherwise pass is empty."
+            "whose every item is verified and was scored without a failure. Otherwise pass is empty."
         ),
         "reasons": reasons,
         "by_band": bands,

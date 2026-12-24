@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -24,6 +25,22 @@ PRESETS = {
     "vllm": {"base_url": "http://localhost:8000/v1", "key_env": "VLLM_API_KEY"},
 }
 _KEY_REQUIRED = {"openrouter", "openai", "groq"}
+
+
+_THINKING = re.compile(r"^\s*<think>.*?</think>\s*", re.DOTALL)
+
+
+def _reply_text(choice: dict) -> str:
+    """The answer without its reasoning.
+
+    A reasoning model can spend every token before it starts to answer. That reply
+    is empty because of the token limit, so it is an error and not a wrong answer.
+    """
+    text = _THINKING.sub("", choice["message"].get("content") or "")
+    unfinished = text.lstrip().startswith("<think>")
+    if unfinished or (not text.strip() and choice.get("finish_reason") == "length"):
+        raise RuntimeError("the token limit was reached while reasoning, before any answer")
+    return text
 
 
 class OpenAICompatAdapter(Adapter):
@@ -86,7 +103,7 @@ class OpenAICompatAdapter(Adapter):
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
-                return data["choices"][0]["message"].get("content") or ""
+                return _reply_text(data["choices"][0])
             except urllib.error.HTTPError as exc:
                 last_err = exc
                 if exc.code not in (408, 429, 500, 502, 503, 504):

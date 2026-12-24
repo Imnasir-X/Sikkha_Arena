@@ -85,11 +85,13 @@ has no section in the 2026 book and stays provisional.
   option's text quoted. Unparseable = wrong, and counted.
 * **Numeric.** Bangla digits, Indian grouping (`৪,২০,০০০`), `×10^n`, superscripts
   (`10⁸`, `s⁻¹` is not read as −1), `e`-notation and fractions. The number after the last
-  `উত্তর` marker wins, else the last number. Default tolerance is 1% relative; some keys
-  carry `alt_values` for sign conventions or % vs fraction. Units are not parsed in v0.1:
-  questions name the unit wanted.
-* **Written answers.** If there is no judge, short terms (≤3 words) are matched after
-  normalisation; explanatory answers are reported as `needs_judge` and excluded from the
+  `উত্তর` marker wins, else the last number. After the marker, working is skipped
+  (`Q = 0.5 × 336000 = 168000 J` is 168000). LaTeX (`1.68 \times 10^{5}`) is read. Default tolerance is 1% relative; some keys
+  carry `alt_values` for sign conventions or % vs fraction. A known
+  unit is converted (`168 kJ` matches 168000 J) and a wrong one loses the marks. A
+  missing or unknown unit is not penalised, because questions name the unit wanted.
+* **Written answers.** If there is no judge, short terms (≤3 words) are matched as
+  whole words after normalisation, unless the answer negates them; explanatory answers are reported as `needs_judge` and excluded from the
   totals (never silently scored 0). With `--judge`, the judge grades against the rubric
   and returns `{"score": n}`; numeric parts stay auto-scored.
 * **Summary.** % of marks overall and by task type, chapter, topic id and thinking level

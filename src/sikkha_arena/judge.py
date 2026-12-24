@@ -36,7 +36,7 @@ def build_judge_messages(
     user = (
         f"Question:\n{question}\n\n"
         f"Reference answer:\n{reference}\n\n"
-        f"Marking rubric (maximum {max_marks} marks):\n{rubric_lines}\n\n"
+        f"Marking rubric (maximum {max_marks:g} marks):\n{rubric_lines}\n\n"
         f"Student answer:\n{answer}\n\n"
         f"Give an integer score from 0 to {int(max_marks)}."
     )

@@ -20,8 +20,12 @@ Notes
   Qwen 2.5/3, Gemma, Llama 3.x, TituLLM from Hishab). Check each model's licence.
 * Do **not** send the private test split to a hosted API unless its terms say prompts are
   not retained or trained on. Use dev for hosted experiments; run test locally.
-* `--workers` sets parallel requests (default 4); `--limit N` for a quick check; runs
-  resume from `predictions.jsonl` if interrupted.
+* Reasoning models can use all 1024 tokens before answering. Those items are reported as
+  errors, not wrong answers, and the run is not comparable. Turn reasoning off in the
+  server, or use `--max-tokens` for a debug run.
+* `--workers` sets parallel requests (default 4); `--limit N` for a quick check; each
+  answer is saved to `predictions.jsonl` as it arrives, so the same command resumes an
+  interrupted run.
 
 ## With and without MCP
 

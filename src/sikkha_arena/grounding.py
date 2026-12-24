@@ -20,6 +20,7 @@ compared the same way whether or not it supports tool calling.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -37,6 +38,10 @@ class Grounding:
 
     def context(self, item: dict, query: str) -> str:
         return ""
+
+    def fingerprint(self) -> str:
+        """Changes when the context this source would give could change."""
+        return self.mode
 
     def close(self) -> None:
         pass
@@ -120,7 +125,9 @@ class BundleGrounding(Grounding):
         self.mode = mode
         self.top_k = top_k
         self.id_map = id_map or {}
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        raw = Path(path).read_bytes()
+        self._digest = hashlib.sha256(raw).hexdigest()
+        data = json.loads(raw.decode("utf-8"))
         self.records: list[dict] = []
         if isinstance(data, dict) and data.get("dataset") == "nctb-data":
             self.records = _nctb_data_records(data)
@@ -130,6 +137,9 @@ class BundleGrounding(Grounding):
             raise ValueError(f"no topic records with ids found in {path}")
         self._title_grams = [_char_ngrams(r["title"]) for r in self.records]
         self._grams = [_char_ngrams(r["title"] + " " + r["text"]) for r in self.records]
+
+    def fingerprint(self) -> str:
+        return json.dumps([self.source, self.mode, self._digest, self.top_k, self.id_map])
 
     def _fmt(self, recs: list[dict]) -> str:
         blocks = [f"[{r['id']}] {r['title']}\n{r['text']}".strip() for r in recs]
@@ -178,11 +188,16 @@ class MCPGrounding(Grounding):
         if mode not in ("search", "topic"):
             raise ValueError("MCP grounding mode must be search or topic")
         self.mode = mode
+        self.command = list(command)
         self.client = StdioMCPClient(command)
         self.topic_tool, self.topic_arg = topic_tool, topic_arg
         self.search_tool, self.search_arg = search_tool, search_arg
         self.id_map = id_map or {}
         self._cache: dict[str, str] = {}
+
+    def fingerprint(self) -> str:
+        tools = [self.topic_tool, self.topic_arg, self.search_tool, self.search_arg]
+        return json.dumps([self.source, self.mode, self.command, tools, self.id_map])
 
     def context(self, item: dict, query: str) -> str:
         if self.mode == "topic":

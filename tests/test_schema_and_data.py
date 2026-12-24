@@ -46,7 +46,7 @@ def test_numeric_keys_recompute(all_items):
 def test_every_item_has_canary_version_topic_and_is_unverified(all_items):
     for it in all_items:
         assert it["canary"] == CANARY
-        assert it["version"] == "0.1.0"
+        assert it["version"] in {"0.1.0", "0.1.1"}
         assert it["topic_id"].startswith("nctb:phy:c9-10:bn:ch")
         assert it["verified"] is False  # nothing is human-reviewed yet
         assert it["source"]["type"] == "original_syllabus_aligned"

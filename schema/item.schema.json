@@ -253,7 +253,9 @@
         "test",
         "college",
         "primary",
-        "junior"
+        "junior",
+        "pilot-public",
+        "pilot-private"
       ]
     }
   },

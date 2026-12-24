@@ -19,10 +19,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from sikkha_arena import CANARY  # noqa: E402
 from sikkha_arena.curriculum import SUBJECTS  # noqa: E402
 from sikkha_arena.loader import COLLEGE_PATH, write_jsonl  # noqa: E402
+from sikkha_arena.quality import balance_answer_keys  # noqa: E402
 from sikkha_arena.schema import validate_items  # noqa: E402
 from sikkha_arena.verify import check_items  # noqa: E402
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 CREATED = "2026-11-13"
 DATA_LICENSE = "CC BY 4.0"
 LICENSE = DATA_LICENSE
@@ -156,6 +157,7 @@ class Bank:
         aliases=None,
         numeric=None,
         expression=None,
+        rubric=None,
         marks=1,
         difficulty="easy",
         thinking="application",
@@ -173,7 +175,7 @@ class Bank:
                 "task_type": "short_answer",
                 "question": question,
                 "answer_key": key,
-                "marking_rubric": [{"criterion": "সঠিক উত্তর", "marks": marks}],
+                "marking_rubric": rubric or [{"criterion": f"সঠিক উত্তর: {text}", "marks": marks}],
                 "max_marks": marks,
                 "explanation": explanation,
                 "difficulty": difficulty,
@@ -194,11 +196,12 @@ def build_items() -> list[dict]:
         4,
         "নিউটনীয় বলবিদ্যা",
         1,
-        "৩ kg ভরের একটি বস্তুতে ৪ m s⁻² ত্বরণ সৃষ্টি করতে কত বল লাগে?",
-        ["১২ N", "৭ N", "০.৭৫ N", "৪৮ N"],
+        "৫ kg ভরের একটি বস্তুর ওপর পরস্পর লম্ব দিকে ২০ N ও ১৫ N বল একসাথে কাজ করছে। বস্তুটির ত্বরণ কত?",
+        ["৫ m s⁻²", "৭ m s⁻²", "১ m s⁻²", "৪ m s⁻²"],
         "ক",
-        "F = ma = ৩ × ৪ = ১২ N।",
-        expression="3*4",
+        "লব্ধি বল √(২০² + ১৫²) = ২৫ N, তাই ত্বরণ ২৫/৫ = ৫ m s⁻²। বল দুটি সরাসরি যোগ করলে ভুল করে ৭ আসে।",
+        expression="sqrt(20**2+15**2)/5",
+        difficulty="medium",
         thinking="application",
     )
     b.short(
@@ -298,6 +301,10 @@ def build_items() -> list[dict]:
         "মাইটোকন্ড্রিয়ায় কোষীয় শ্বসনে ATP তৈরি হয় বলে একে শক্তিঘর বলে।",
         "শক্তিঘর নামের কারণ ATP উৎপাদন।",
         marks=2,
+        rubric=[
+            {"criterion": "কোষীয় শ্বসন এখানে ঘটে", "marks": 1},
+            {"criterion": "ATP বা শক্তি উৎপন্ন হয়", "marks": 1},
+        ],
         thinking="comprehension",
     )
     b.mcq(
@@ -333,7 +340,7 @@ def build_items() -> list[dict]:
         [11],
         "science",
         1,
-        7,
+        9,
         "অন্তরীকরণ",
         1,
         "y = x³ হলে x = ২ বিন্দুতে dy/dx কত?",
@@ -344,10 +351,10 @@ def build_items() -> list[dict]:
     )
     b.short(
         "higher_mathematics",
-        [12],
+        [11],
         "science",
-        2,
         1,
+        10,
         "যোগজীকরণ",
         1,
         "০ থেকে ৩ পর্যন্ত 2x এর সমাকলন কত?",
@@ -355,6 +362,20 @@ def build_items() -> list[dict]:
         "নির্দিষ্ট সমাকলনের মান ৯।",
         numeric=(9.0, ""),
         expression="3**2 - 0**2",
+    )
+    b.short(
+        "higher_mathematics",
+        [12],
+        "science",
+        2,
+        3,
+        "জটিল সংখ্যা",
+        1,
+        "জটিল সংখ্যা ৫ − ১২i এর মডুলাস কত?",
+        "√(৫² + ১২²) = √১৬৯ = ১৩",
+        "মডুলাস √(a² + b²), তাই b এর চিহ্ন ফল বদলায় না। উত্তর ১৩।",
+        numeric=(13.0, ""),
+        expression="sqrt(5**2 + 12**2)",
     )
 
     # --- commerce ---
@@ -380,7 +401,7 @@ def build_items() -> list[dict]:
         8,
         "দৃশ্যমান ও অদৃশ্যমান সম্পদের হিসাবরক্ষণ",
         1,
-        "একটি যন্ত্রের ক্রয়মূল্য ৫০০০০ টাকা, ভগ্নাংশ মূল্য ৫০০০ টাকা এবং আয়ু ৫ বছর। সরলরৈখিক পদ্ধতিতে বার্ষিক অবচয় কত টাকা?",
+        "একটি যন্ত্রের ক্রয়মূল্য ৫০০০০ টাকা, ভগ্নাবশেষ মূল্য ৫০০০ টাকা এবং আয়ু ৫ বছর। সরলরৈখিক পদ্ধতিতে বার্ষিক অবচয় কত টাকা?",
         "বার্ষিক অবচয় = (৫০০০০ − ৫০০০) / ৫ = ৯০০০ টাকা",
         "সরলরৈখিক অবচয় ৯০০০ টাকা।",
         numeric=(9000.0, "টাকা"),
@@ -478,9 +499,9 @@ def build_items() -> list[dict]:
         "বীমা",
         1,
         "বীমার যে নীতিতে বীমাগ্রহীতা ঝুঁকির গুরুত্বপূর্ণ তথ্য গোপন করবেন না, সেটি কোনটি?",
-        ["চরম সততা", "চাহিদার সূত্র", "সরলরৈখিক অবচয়", "রেওয়ামিল"],
+        ["চরম সততা", "আর্থিক ক্ষতিপূরণ", "স্থলাভিষিক্তকরণ", "প্রত্যক্ষ কারণ"],
         "ক",
-        "চরম সততা (utmost good faith) বীমার একটি মূলনীতি।",
+        "চরম সততা (utmost good faith) নীতিতে দুই পক্ষকেই সব গুরুত্বপূর্ণ তথ্য জানাতে হয়। বাকি তিনটিও বীমার নীতি, কিন্তু তথ্য প্রকাশের নয়।",
         thinking="knowledge",
     )
 
@@ -758,19 +779,19 @@ def build_items() -> list[dict]:
         3,
         "সংখ্যা পদ্ধতি",
         1,
-        "দ্বিমিক সংখ্যা ১১০১ এর দশমিক মান কত?",
-        "১×৮ + ১×৪ + ০×২ + ১×১ = ১৩",
-        "১১০১₂ = ১৩₁₀।",
-        numeric=(13.0, ""),
-        expression="1*8 + 1*4 + 0*2 + 1*1",
+        "হেক্সাডেসিমেল সংখ্যা 2F এর দশমিক মান কত?",
+        "২×১৬ + ১৫×১ = ৪৭",
+        "F এর মান ১৫, তাই 2F₁₆ = ৪৭₁₀।",
+        numeric=(47.0, ""),
+        expression="2*16 + 15*1",
     )
     b.mcq(
         "ict",
         [11],
         "common",
         None,
-        1,
-        "তথ্য ও যোগাযোগ প্রযুক্তি",
+        3,
+        "সংখ্যা পদ্ধতি",
         1,
         "১ বাইট কত বিট?",
         ["৪", "৮", "১৬", "৩২"],
@@ -784,8 +805,8 @@ def build_items() -> list[dict]:
         [12],
         "common",
         None,
-        5,
-        "ইন্টারনেট",
+        4,
+        "ওয়েব ডিজাইন পরিচিতি এবং HTML",
         1,
         "HTTP এর পূর্ণরূপ কী?",
         "hypertext transfer protocol",
@@ -793,13 +814,14 @@ def build_items() -> list[dict]:
         aliases=["Hypertext Transfer Protocol"],
         thinking="knowledge",
     )
+    balance_answer_keys(b.items, "college")
     return b.items
 
 
 def _physics_motion(b: Bank) -> None:
     """One creative question so the college seed uses the board's four parts."""
 
-    def part(label, level, marks, question, text, numeric=None, expression=None):
+    def part(label, level, marks, question, text, rubric, numeric=None, expression=None):
         key: dict = {"text": text, "aliases": []}
         check: dict = {"method": "author_subject_knowledge"}
         if numeric is not None:
@@ -812,18 +834,26 @@ def _physics_motion(b: Bank) -> None:
             "marks": marks,
             "question": question,
             "answer_key": key,
-            "marking_rubric": [{"criterion": "অংশের নির্ধারিত উত্তর", "marks": marks}],
+            "marking_rubric": [{"criterion": text, "marks": 1} for text in rubric],
             "answer_check": check,
         }
 
     parts = [
-        part("ক", "knowledge", 1, "ত্বরণ কাকে বলে?", "সময়ের সাথে বেগের পরিবর্তনের হারকে ত্বরণ বলে।"),
+        part(
+            "ক",
+            "knowledge",
+            1,
+            "ত্বরণ কাকে বলে?",
+            "সময়ের সাথে বেগের পরিবর্তনের হারকে ত্বরণ বলে।",
+            ["সময়ের সাপেক্ষে বেগ পরিবর্তনের হার"],
+        ),
         part(
             "খ",
             "comprehension",
             2,
             "স্থির অবস্থা থেকে যাত্রা শুরু করলে আদিবেগ শূন্য ধরা হয় কেন?",
             "স্থির বস্তুর বেগ শূন্য, তাই যাত্রার মুহূর্তে আদিবেগ u = 0।",
+            ["আদিবেগ যাত্রা শুরুর মুহূর্তের বেগ", "স্থির বস্তুর বেগ শূন্য"],
         ),
         part(
             "গ",
@@ -831,6 +861,7 @@ def _physics_motion(b: Bank) -> None:
             3,
             "৫ সেকেন্ড পরে বস্তুটির বেগ নির্ণয় কর।",
             "v = u + at = ০ + ২ × ৫ = ১০ m s⁻¹",
+            ["v = u + at সূত্র", "সঠিক মান বসানো", "১০ m s⁻¹ নির্ণয়"],
             numeric=(10.0, "m s⁻¹"),
             expression="0 + 2*5",
         ),
@@ -840,6 +871,7 @@ def _physics_motion(b: Bank) -> None:
             4,
             "অতিক্রান্ত দূরত্ব নির্ণয় কর এবং দেখাও যে এই দূরত্ব শেষ বেগ ও সময়ের গুণফলের অর্ধেক।",
             "s = ut + ½at² = ০ + ½ × ২ × ৫² = ২৫ m। vt/2 = ১০ × ৫ / ২ = ২৫ m, তাই দুটি সমান।",
+            ["দূরত্বের সঠিক সূত্র", "s = ২৫ m নির্ণয়", "vt/2 = ২৫ m নির্ণয়", "দুটি সমান বলে সিদ্ধান্ত"],
             numeric=(25.0, "m"),
             expression="0.5*2*5**2",
         ),

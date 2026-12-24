@@ -1,6 +1,6 @@
 """Local baselines on the private test split.
 
-A published baseline is five to eight local models, temperature 0, 1024 tokens,
+A published baseline is five to eight local models, temperature 0,
 with and without MCP, scored on data/private/test.jsonl. That file stays off
 third-party APIs. Mock adapters are not a baseline. The public report always
 lists primary, junior, SSC, and college as separate columns.
@@ -142,7 +142,7 @@ def public_report(status: dict, scores: dict | None = None) -> str:
     lines = [
         "# Sikkha_Arena public baseline report",
         "",
-        "Temperature 0, 1024 tokens. The private test split is not sent to a",
+        f"Temperature 0, {MAX_TOKENS} tokens. The private test split is not sent to a",
         "third-party API. Primary, junior, SSC, and college are separate columns.",
         "A cell is a percent of marks scored in that band. `not run` means no",
         "local baseline was executed. `no private items` means the committed",

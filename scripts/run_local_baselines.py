@@ -1,6 +1,6 @@
 """Run local baselines, or record why this machine cannot.
 
-Five to eight local models, temperature 0, 1024 tokens, with and without MCP,
+Five to eight local models, the locked protocol, with and without MCP,
 on the private test split. Mock adapters and third-party APIs are refused.
 The public report lists primary, junior, SSC, and college separately.
 

@@ -18,14 +18,35 @@ uv run sikkha-arena run --model mock-oracle --split dev   # offline smoke test (
 Notes
 * Models that handle Bangla reasonably at small sizes are worth trying first (for example
   Qwen 2.5/3, Gemma, Llama 3.x, TituLLM from Hishab). Check each model's licence.
-* Do **not** send the private test split to a hosted API unless its terms say prompts are
-  not retained or trained on. Use dev for hosted experiments; run test locally.
-* Reasoning models can use all 1024 tokens before answering. Those items are reported as
-  errors, not wrong answers, and the run is not comparable. Turn reasoning off in the
-  server, or use `--max-tokens` for a debug run.
+* Private questions go to an online model only with `--send-private`, and only to an
+  endpoint that agrees not to keep prompts (see below).
+* An answer cut off by the 8192-token limit is scored as it stands and counted in
+  `usage.model.cut_off`. If a small local model spends it all on reasoning, turn reasoning
+  off in the server.
 * `--workers` sets parallel requests (default 4); `--limit N` for a quick check; each
   answer is saved to `predictions.jsonl` as it arrives, so the same command resumes an
   interrupted run.
+
+## Paid online models
+
+Set `OPENROUTER_API_KEY` yourself, in the terminal you run from. Never put it in a file here.
+
+```bash
+uv run sikkha-arena run --model openrouter:openai/gpt-6-luna \
+    --judge openrouter:x-ai/grok-4.7 \
+    --split pilot-private --send-private --runs 3 --max-cost 5
+```
+
+* Every request asks OpenRouter for zero-retention endpoints that do not train on prompts.
+  The run refuses to start if the model has none. `--allow-retention` lifts this for
+  public questions, and the result is not comparable.
+* OpenRouter may still count an endpoint that keeps prompts only for abuse checks. To
+  exclude those too, choose "ZDR only" in your OpenRouter account.
+* `--max-cost` is in US dollars and covers the model and the judge for this command.
+  Requests already in progress still finish, so it can go slightly over. Set a credit
+  limit on the key as well.
+* If it stops, run the same command again. Finished answers are not paid for twice.
+* `--no-temperature` is for other servers that reject that setting. OpenRouter is detected.
 
 ## With and without MCP
 

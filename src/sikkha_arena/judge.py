@@ -1,7 +1,7 @@
 """Pluggable LLM judge for written answers, scored against the item's marking rubric.
 
 Any adapter can be the judge. Use a different model family from the one being
-evaluated, temperature 0, and report the calibration result (calibration.py)
+evaluated and report the calibration result (calibration.py)
 next to every judged score: an uncalibrated judge is not a gold label.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 
-from .adapters.base import Adapter
+from .adapters.base import Adapter, Reply
 from .normalize import normalize_text
 
 JUDGE_PROMPT_VERSION = "judge-v0.2"
@@ -81,8 +81,21 @@ class Judge:
         answer: str,
         exam: str = "",
     ) -> tuple[float | None, str]:
+        score, reply = self.grade_reply(question, reference, rubric, max_marks, answer, exam)
+        return score, reply.text
+
+    def grade_reply(
+        self,
+        question: str,
+        reference: str,
+        rubric: list[dict],
+        max_marks: float,
+        answer: str,
+        exam: str = "",
+    ) -> tuple[float | None, Reply]:
+        """The score with the judge's reply, which carries its token use and cost."""
         msgs = build_judge_messages(question, reference, rubric, max_marks, answer, exam=exam)
-        raw = self.adapter.generate(
+        reply = self.adapter.complete(
             msgs,
             meta={
                 "role": "judge",
@@ -91,7 +104,7 @@ class Judge:
                 "max_marks": max_marks,
             },
         )
-        return parse_judge_score(raw, max_marks), raw
+        return parse_judge_score(reply.text, max_marks), reply
 
 
 def overlap_score(reference: str, answer: str, max_marks: float) -> float:

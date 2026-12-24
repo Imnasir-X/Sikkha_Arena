@@ -7,7 +7,7 @@ questions with all four parts (ক জ্ঞান, খ অনুধাবন, �
 
 > **Status: harness v0.2.** The runner scores class 5 through college.
 > The public files are the Class 9–10 physics dev seed (28 items) and a college
-> seed (43 original schema 0.2 items: HSC science, commerce, arts, plus Bangla,
+> seed (44 original schema 0.2 items: HSC science, commerce, arts, plus Bangla,
 > English and ICT), plus a small class 5 seed and a class 6–8 seed. Item text
 > is CC BY 4.0. None is two-reviewer verified (`verified=false`). A band's pass
 > line stays empty until that band is checked. College topic ids are still
@@ -21,7 +21,7 @@ uv run sikkha-arena coverage dev      # which of those slots have questions
 uv run sikkha-arena run --model mock-oracle --split dev
 ```
 
-A comparable run uses temperature 0 and 1024 tokens. The judge must be a different
+A comparable run uses temperature 0 and up to 8192 tokens, reasoning included. The judge must be a different
 model from the one under test. The report is four bands (primary, junior, SSC,
 college), then stream and subject. One average is not a pass.
 
@@ -38,6 +38,7 @@ with-vs-without-MCP grounding comparison. See [docs/research.md](docs/research.m
 ```bash
 uv sync
 uv run sikkha-arena validate dev college primary junior  # schema + numeric keys
+uv run sikkha-arena quality college primary junior   # answer patterns, repeats, empty rubrics
 uv run sikkha-arena stats dev
 uv run sikkha-arena run --model mock-oracle --split dev     # offline, 100%
 uv run sikkha-arena run --model ollama:qwen2.5:7b --split dev   # free, local
@@ -55,7 +56,7 @@ llama.cpp and OpenRouter free models.
 |---|---|
 | `src/sikkha_arena/` | schema, scorers, adapters, judge, harness, MCP grounding, leaderboard, review and calibration tools |
 | `data/dev/dev.jsonl` | public physics dev split (28 items) |
-| `data/dev/college.jsonl` | public college seed (43 items, schema 0.2, unverified) |
+| `data/dev/college.jsonl` | public college seed (44 items, schema 0.2, unverified) |
 | `data/dev/primary.jsonl` | public class 5 seed (unverified, provisional topic ids) |
 | `data/dev/junior.jsonl` | public class 6–8 seed (unverified, provisional topic ids) |
 | `data/topic_gap.csv` | college and school topic ids with no shared nctb-data id |

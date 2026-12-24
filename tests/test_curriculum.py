@@ -253,7 +253,7 @@ def test_checked_items_on_protocol_are_comparable_until_the_canary_leaks():
 
     class Model:
         temperature = 0.0
-        max_tokens = 1024
+        max_tokens = 8192
 
     items = [{"verified": True}, {"verified": True}]
     clean = [
@@ -276,7 +276,7 @@ def test_remote_endpoint_is_marked():
     class Remote:
         base_url = "https://api.openai.com/v1"
         temperature = 0.0
-        max_tokens = 1024
+        max_tokens = 8192
 
     assert left_the_machine(Remote()) is True
 

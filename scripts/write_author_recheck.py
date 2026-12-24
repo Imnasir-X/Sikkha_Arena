@@ -25,30 +25,14 @@ from sikkha_arena.review import export_sheet, read_sheet, sheet_columns  # noqa:
 
 NAME = "author-recheck"
 BASE_NOTE = (
-    "Author recheck on 2026-11-13, not an independent teacher. "
+    "Author recheck on 2026-12-26, not an independent teacher. "
     "Stored numeric expressions were recomputed. "
     "The topic id is provisional because nctb-data 0.1.0 has no book for this class. "
     "syllabus_ok is no until a teacher opens the 2026 book. "
     "Reviewer 2 has not scored this row."
 )
 # Question text -> (answer_correct, rubric_ok, extra note).
-FLAGS = {
-    "She ___ a student.": (
-        "no",
-        "no",
-        " The key accepts only 'is'. 'was' is also grammatical, so the key is incomplete.",
-    ),
-    "অতিক্রান্ত দূরত্ব নির্ণয় কর": (
-        "yes",
-        "no",
-        " Part ঘ's numeric key scores 25 m and does not score the 'half of vt' clause.",
-    ),
-    "একই সময়ে ২০০ মিটার হাঁটলে": (
-        "yes",
-        "no",
-        " Part ঘ's numeric key scores 4 m/s and does not score the 'how many times' clause.",
-    ),
-}
+FLAGS: dict[str, tuple[str, str, str]] = {}
 
 PAIRS = (
     (

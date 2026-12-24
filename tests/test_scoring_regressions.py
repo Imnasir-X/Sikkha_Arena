@@ -7,7 +7,6 @@ import pytest
 
 from sikkha_arena.adapters.base import Adapter
 from sikkha_arena.adapters.mock import MockOracle
-from sikkha_arena.adapters.openai_compat import _reply_text
 from sikkha_arena.calibration import SHEET_COLS, make_sheet, read_sheet, run_calibration
 from sikkha_arena.cli import main
 from sikkha_arena.harness import run
@@ -305,22 +304,3 @@ def _write_sheet(path, rows):
         writer = csv.DictWriter(fh, fieldnames=SHEET_COLS)
         writer.writeheader()
         writer.writerows(rows)
-
-
-def test_a_reply_cut_off_while_reasoning_is_an_error():
-    # The shape Ollama returned for qwen3-vl:4b.
-    cut = {
-        "message": {"role": "assistant", "content": "", "reasoning": "3 multiplied by 4 is 12."},
-        "finish_reason": "length",
-    }
-    with pytest.raises(RuntimeError, match="token limit"):
-        _reply_text(cut)
-    with pytest.raises(RuntimeError, match="token limit"):
-        _reply_text({"message": {"content": "<think>maybe Answer: 7"}, "finish_reason": "length"})
-    done = {
-        "message": {"content": "<think>Answer: 7?</think>\nAnswer: 12"},
-        "finish_reason": "stop",
-    }
-    assert _reply_text(done) == "Answer: 12"
-    # Choosing to say nothing is still the model's own answer.
-    assert _reply_text({"message": {"content": ""}, "finish_reason": "stop"}) == ""

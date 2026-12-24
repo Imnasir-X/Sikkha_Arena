@@ -17,10 +17,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from sikkha_arena import CANARY  # noqa: E402
 from sikkha_arena.curriculum import SUBJECTS  # noqa: E402
 from sikkha_arena.loader import JUNIOR_PATH, PRIMARY_PATH, write_jsonl  # noqa: E402
+from sikkha_arena.quality import balance_answer_keys  # noqa: E402
 from sikkha_arena.schema import validate_items  # noqa: E402
 from sikkha_arena.verify import check_items  # noqa: E402
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 CREATED = "2026-11-13"
 DATA_LICENSE = "CC BY 4.0"
 AUTHOR = "Sikkha_Arena maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
@@ -134,6 +135,7 @@ class Bank:
         aliases=None,
         numeric=None,
         expression=None,
+        rubric=None,
         thinking="application",
     ):
         key = {"text": text, "aliases": list(aliases or [])}
@@ -152,7 +154,7 @@ class Bank:
                 "task_type": "short_answer",
                 "question": question,
                 "answer_key": key,
-                "marking_rubric": [{"criterion": "সঠিক উত্তর", "marks": 1}],
+                "marking_rubric": rubric or [{"criterion": f"সঠিক উত্তর: {text}", "marks": 1}],
                 "max_marks": 1,
                 "explanation": explanation,
                 "difficulty": "easy",
@@ -293,6 +295,7 @@ def build_primary() -> list[dict]:
         aliases=["1971"],
         thinking="knowledge",
     )
+    balance_answer_keys(b.items, "primary")
     return b.items
 
 
@@ -423,7 +426,7 @@ def build_junior() -> list[dict]:
         1,
         "Grammar",
         1,
-        "Fill the gap with one word: She ___ a student.",
+        "Fill the gap with the present form of 'be': She ___ a student.",
         "is",
         "She is a student.",
         thinking="application",
@@ -451,11 +454,12 @@ def build_junior() -> list[dict]:
         thinking="knowledge",
     )
     _speed_question(b, c)
+    balance_answer_keys(b.items, "junior")
     return b.items
 
 
 def _speed_question(b: Bank, classes: list[int]) -> None:
-    def part(label, level, marks, question, text, numeric=None, expression=None):
+    def part(label, level, marks, question, text, rubric, numeric=None, expression=None):
         key = {"text": text, "aliases": []}
         check = {"method": "author_subject_knowledge"}
         if numeric is not None:
@@ -468,18 +472,26 @@ def _speed_question(b: Bank, classes: list[int]) -> None:
             "marks": marks,
             "question": question,
             "answer_key": key,
-            "marking_rubric": [{"criterion": "অংশের নির্ধারিত উত্তর", "marks": marks}],
+            "marking_rubric": [{"criterion": text, "marks": 1} for text in rubric],
             "answer_check": check,
         }
 
     parts = [
-        part("ক", "knowledge", 1, "দ্রুতি কাকে বলে?", "একক সময়ে অতিক্রান্ত দূরত্বকে দ্রুতি বলে।"),
+        part(
+            "ক",
+            "knowledge",
+            1,
+            "দ্রুতি কাকে বলে?",
+            "একক সময়ে অতিক্রান্ত দূরত্বকে দ্রুতি বলে।",
+            ["একক সময়ে অতিক্রান্ত দূরত্ব"],
+        ),
         part(
             "খ",
             "comprehension",
             2,
             "দ্রুতির সাথে বেগের একটি পার্থক্য লেখ।",
             "বেগের দিক আছে, দ্রুতির দিক নেই।",
+            ["বেগের দিক আছে", "দ্রুতির দিক নেই"],
         ),
         part(
             "গ",
@@ -487,6 +499,7 @@ def _speed_question(b: Bank, classes: list[int]) -> None:
             3,
             "শিক্ষার্থীটির দ্রুতি নির্ণয় কর।",
             "দ্রুতি = ১০০/৫০ = ২ m/s",
+            ["দ্রুতি = দূরত্ব/সময় সূত্র", "সঠিক মান বসানো", "২ m/s নির্ণয়"],
             numeric=(2.0, "m/s"),
             expression="100/50",
         ),
@@ -496,6 +509,7 @@ def _speed_question(b: Bank, classes: list[int]) -> None:
             4,
             "একই সময়ে ২০০ মিটার হাঁটলে দ্রুতি কত হত, এবং তা আগের দ্রুতির কত গুণ?",
             "২০০/৫০ = ৪ m/s, যা ২ m/s এর ২ গুণ।",
+            ["সঠিক সূত্রে মান বসানো", "৪ m/s নির্ণয়", "আগের দ্রুতির সাথে তুলনা", "২ গুণ বলে সিদ্ধান্ত"],
             numeric=(4.0, "m/s"),
             expression="200/50",
         ),

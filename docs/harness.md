@@ -33,9 +33,20 @@ openrouter:<model>      OPENROUTER_API_KEY
 openai-compat:<model>   --base-url and --api-key-env
 ```
 
-The locked protocol is temperature 0 and 1024 completion tokens. `--temperature`
-and `--max-tokens` are for a debug. The run card sets `protocol.deviation` and
-`threshold.comparable` to false when they differ.
+The locked protocol (`protocol-v0.3`) is temperature 0 and 8192 completion tokens,
+counting hidden reasoning. `--temperature` and `--max-tokens` are for a debug. When they
+differ, the run card sets `protocol.deviation` to true and `threshold.comparable` to false.
+A model that has no temperature setting runs at its provider's default, recorded as
+`protocol.adapter_temperature: null`. An answer cut off by the token limit is scored as it
+stands, so an empty one gets no marks. `usage.model.cut_off` counts them.
+
+Prompts may leave this computer only for an endpoint that agrees not to keep them.
+OpenRouter runs ask for that on every request. Any other online service makes the run not
+comparable. Private questions also need `--send-private`, and are never sent to a service
+that may keep them.
+
+A numeric key is marked by the number alone. Part ঘ of a creative question is the
+exception: it asks for reasoning, so it always goes to the judge.
 
 The judge must be a different model from the one under test. The run refuses
 otherwise. Written answers with no judge stay `needs_judge` and are left out of
@@ -53,10 +64,15 @@ settings, grounding and judge are unchanged. Answers it replaces are kept in
 A reply that repeats the canary GUID is contamination. `threshold.comparable`
 is false for that run.
 
+`--runs 3` repeats the split. The first run uses the plain folder and the others use
+`run-2` and `run-3` inside it. The leaderboard averages runs of the same questions.
+
 ## What the report means
 
 `summary.json` has:
 
+- `usage`: calls, tokens, reported cost in US dollars, providers and cut-off answers, for
+  the model and the judge. `cost_usd_with_retries` includes attempts that were replaced
 - `by.class_band`, `by.stream`, `by.subject`, plus the older chapter and topic cuts
 - `protocol` with the prompt hash, the endpoint, and `left_the_machine`
 - `threshold.by_band` for primary, junior, SSC and college
@@ -81,7 +97,7 @@ the private test split to an API marks that run as having left the machine.
 Do not treat either number as the bar a model must clear.
 
 `scripts/run_local_baselines.py` is the local baseline entry. It asks for five
-to eight models on this machine, temperature 0 and 1024 tokens, with and without
+to eight models on this machine, the locked protocol, with and without
 MCP, and it refuses a third-party URL. The public report keeps primary, junior,
 SSC, and college in separate columns. A missing private file or a missing local
 server writes `review/baselines_public_report.md` with those columns marked

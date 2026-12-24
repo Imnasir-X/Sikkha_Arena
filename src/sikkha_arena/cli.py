@@ -7,10 +7,19 @@ import json
 import shlex
 import sys
 from collections import Counter
+from itertools import islice
 from pathlib import Path
 
 from . import __version__
-from .loader import item_hash, load_items, load_jsonl, resolve_split, write_jsonl
+from .loader import (
+    DataError,
+    item_hash,
+    load_items,
+    load_jsonl,
+    resolve_split,
+    split_files,
+    write_jsonl,
+)
 from .schema import validate_items
 
 
@@ -97,7 +106,11 @@ def _adapter_kwargs(a, spec: str = "") -> dict:
         kw["api_key_env"] = a.api_key_env
     if spec.startswith("mock-"):
         return kw
-    if getattr(a, "temperature", None) is not None:
+    if getattr(a, "allow_retention", False) and spec.startswith("openrouter:"):
+        kw["allow_retention"] = True
+    if getattr(a, "no_temperature", False):
+        kw["temperature"] = None
+    elif getattr(a, "temperature", None) is not None:
         kw["temperature"] = a.temperature
     if getattr(a, "max_tokens", None) is not None:
         kw["max_tokens"] = a.max_tokens
@@ -107,7 +120,7 @@ def _adapter_kwargs(a, spec: str = "") -> dict:
 def cmd_run(a) -> int:
     from .adapters import make_adapter
     from .grounding import make_grounding
-    from .harness import run
+    from .harness import BudgetReached, run
     from .judge import Judge
 
     model = make_adapter(a.model, **_adapter_kwargs(a, a.model))
@@ -130,40 +143,53 @@ def cmd_run(a) -> int:
     # Judged and unjudged runs are different results, so they get different folders.
     judged = "__judge-" + a.judge.replace("/", "_").replace(":", "_") if a.judge else ""
     out = Path(a.out) / f"{a.split}__{safe}__{a.grounding}{judged}"
+    left = a.max_cost
     try:
-        summary = run(
-            resolve_split(a.split),
-            model,
-            out,
-            grounding=grounding,
-            judge=judge,
-            split_name=a.split if a.split in ("dev", "test") else Path(a.split).stem,
-            workers=a.workers,
-            limit=a.limit,
-        )
-    except ValueError as exc:
+        for number in range(1, a.runs + 1):
+            # The first run keeps the plain folder, so adding repeats later reuses it.
+            folder = out / f"run-{number}" if number > 1 else out
+            summary = run(
+                resolve_split(a.split),
+                model,
+                folder,
+                grounding=grounding,
+                judge=judge,
+                split_name=a.split if a.split in ("dev", "test") else Path(a.split).stem,
+                workers=a.workers,
+                limit=a.limit,
+                send_private=a.send_private,
+                max_cost=left,
+                run_number=number,
+            )
+            if left is not None:
+                left = max(0.0, left - summary["cost_usd_this_command"])
+            print(f"wrote {folder}/predictions.jsonl and summary.json")
+            _print(_run_report(summary))
+    except (ValueError, BudgetReached) as exc:
         print(exc)
         return 1
     finally:
         grounding.close()
-    print(f"wrote {out}/predictions.jsonl and summary.json")
-    _print(
-        {
-            "model": summary["model"],
-            "grounding_mode": summary["grounding_mode"],
-            "n_items": summary["n_items"],
-            "overall_pct_marks": summary["overall_pct_marks"],
-            "overall_pct_ci95": summary["threshold"]["overall_pct_ci95"],
-            "by_band": summary["threshold"]["by_band"],
-            "comparable": summary["threshold"]["comparable"],
-            "threshold_status": summary["threshold"]["status"],
-            "not_comparable_because": summary["threshold"]["reasons"],
-            "n_errors": summary["n_errors"],
-            "n_judge_errors": summary["n_judge_errors"],
-            "n_unparsed": summary["n_unparsed"],
-        }
-    )
     return 0
+
+
+def _run_report(summary: dict) -> dict:
+    return {
+        "model": summary["model"],
+        "run_number": summary["run_number"],
+        "grounding_mode": summary["grounding_mode"],
+        "n_items": summary["n_items"],
+        "overall_pct_marks": summary["overall_pct_marks"],
+        "overall_pct_ci95": summary["threshold"]["overall_pct_ci95"],
+        "by_band": summary["threshold"]["by_band"],
+        "comparable": summary["threshold"]["comparable"],
+        "threshold_status": summary["threshold"]["status"],
+        "not_comparable_because": summary["threshold"]["reasons"],
+        "n_errors": summary["n_errors"],
+        "n_judge_errors": summary["n_judge_errors"],
+        "n_unparsed": summary["n_unparsed"],
+        "usage": summary["usage"],
+    }
 
 
 def cmd_leaderboard(a) -> int:
@@ -208,7 +234,12 @@ def cmd_review_apply(a) -> int:
     if errs:
         print("refusing to write: items invalid after applying reviews", *errs, sep="\n  - ")
         return 1
-    write_jsonl(a.out or path, items)
+    if a.out:
+        write_jsonl(a.out, items)
+    else:
+        rest = iter(items)  # same order as they were read, file by file
+        for file in split_files(path):
+            write_jsonl(file, list(islice(rest, len(load_jsonl(file)))))
     _print(counts)
     return 0
 
@@ -228,9 +259,16 @@ def cmd_calib_run(a) -> int:
     from .calibration import run_calibration
     from .judge import Judge
 
-    rep = run_calibration(
-        a.sheet, Judge(make_adapter(a.judge, **_adapter_kwargs(a, a.judge))), a.out_csv
-    )
+    try:
+        rep = run_calibration(
+            a.sheet,
+            Judge(make_adapter(a.judge, **_adapter_kwargs(a, a.judge))),
+            a.out_csv,
+            send_private=a.send_private,
+        )
+    except ValueError as exc:
+        print(exc)
+        return 1
     _print(rep)
     if a.report:
         Path(a.report).write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -238,6 +276,66 @@ def cmd_calib_run(a) -> int:
         print("judge not accepted")
         return 2
     return 0
+
+
+def cmd_pilot_check(a) -> int:
+    from .pilot import check_pilot
+
+    report = check_pilot(a.sets)
+    for name, row in report["sets"].items():
+        print(f"{name:14} {row['n']:2}/{row['target']} questions, {row['n_verified']:2} verified")
+        for gap in row["gaps"]:
+            print("  still needed:", gap)
+    for error in report["errors"]:
+        print("  error:", error)
+    unfinished = any(row["gaps"] for row in report["sets"].values())
+    return int(bool(report["errors"]) or (a.complete and unfinished))
+
+
+def cmd_import_sheets(a) -> int:
+    from .importer import import_set
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # a Windows pipe cannot print Bangla otherwise
+    try:
+        report = import_set(a.set, write=not a.dry_run, finish=a.finish)
+    except DataError as exc:
+        print("Nothing was changed.", *str(exc).splitlines(), sep="\n  - ")
+        return 1
+    for writer, counts in report.writers.items():
+        print(f"{writer}:", ", ".join(f"{n} {what}" for what, n in counts.items()) or "nothing yet")
+    print(
+        f"{len(report.verified)} verified, {len(report.to_fix)} to fix, "
+        f"{len(report.waiting)} waiting for review"
+    )
+    for title, lines in (
+        ("Mistakes in the sheets (these rows were left out)", report.problems),
+        ("Reviewers want changes", report.to_fix),
+        ("Worth a look", report.notes),
+    ):
+        if lines:
+            print(f"\n{title}:", *lines, sep="\n  - ")
+    print()
+    if report.chosen:
+        print("Final set:", ", ".join(f"{n} {split}" for split, n in report.chosen.items()))
+    if a.dry_run:
+        print("Dry run: nothing was written.")
+    for path in report.written:
+        print("wrote", path)
+    if report.first_reviews:
+        print("agreement between reviewers: sikkha_arena review-agreement", report.first_reviews)
+    return int(bool(report.problems))
+
+
+def cmd_quality(a) -> int:
+    from .quality import check_quality
+
+    items = [item for path in a.paths for item in load_jsonl(resolve_split(path))]
+    found = check_quality(items)
+    print(f"{len(items)} questions, {len(found)} things to clean")
+    for line in found:
+        print("  -", line)
+    return int(bool(found))
 
 
 def cmd_commit(a) -> int:
@@ -250,6 +348,12 @@ def cmd_commit(a) -> int:
     else:
         sys.stdout.write(text)
     return 0
+
+
+def _positive(text: str) -> int:
+    if (n := int(text)) < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return n
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -291,7 +395,29 @@ def build_parser() -> argparse.ArgumentParser:
         "--temperature", type=float, help="default 0. A different value is not comparable."
     )
     s.add_argument(
-        "--max-tokens", type=int, help="default 1024. A different value is not comparable."
+        "--max-tokens", type=int, help="default 8192. A different value is not comparable."
+    )
+    s.add_argument(
+        "--no-temperature",
+        action="store_true",
+        help="send no temperature, for a server that rejects it (OpenRouter is detected)",
+    )
+    s.add_argument("--runs", type=_positive, default=1, help="repeat the whole split N times")
+    s.add_argument(
+        "--max-cost",
+        type=float,
+        help="stop when this command has spent this many US dollars; "
+        "answers already in progress still finish",
+    )
+    s.add_argument(
+        "--send-private",
+        action="store_true",
+        help="allow private questions to go to a zero-retention online endpoint",
+    )
+    s.add_argument(
+        "--allow-retention",
+        action="store_true",
+        help="OpenRouter: also use endpoints that may keep prompts. Not comparable.",
     )
     s.add_argument("--workers", type=int, default=4)
     s.add_argument("--limit", type=int)
@@ -339,7 +465,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--api-key-env")
     s.add_argument("--out-csv")
     s.add_argument("--report")
+    s.add_argument("--send-private", action="store_true", help="as for `run`")
+    s.add_argument("--no-temperature", action="store_true", help="as for `run`")
     s.set_defaults(fn=cmd_calib_run)
+
+    s = sub.add_parser("pilot-check", help="compare the pilot question files with the plan")
+    s.add_argument("sets", nargs="*", help="for example physics-ssc (default: all eight)")
+    s.add_argument("--complete", action="store_true", help="fail while anything is still needed")
+    s.set_defaults(fn=cmd_pilot_check)
+
+    s = sub.add_parser("import-sheets", help="turn filled teacher sheets into question files")
+    s.add_argument("set", help="for example physics-ssc; reads data/private/sheets/<set>/")
+    s.add_argument("--dry-run", action="store_true", help="check the sheets and write nothing")
+    s.add_argument("--finish", action="store_true", help="pick the final 50 and the 10 public ones")
+    s.set_defaults(fn=cmd_import_sheets)
+
+    s = sub.add_parser("quality", help="find answer patterns, repeats and empty rubrics")
+    s.add_argument("paths", nargs="+", help="split names or JSONL files, checked together")
+    s.set_defaults(fn=cmd_quality)
 
     s = sub.add_parser("commit", help="SHA-256 commitments for a (private) split")
     s.add_argument("split")

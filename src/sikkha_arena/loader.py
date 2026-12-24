@@ -16,22 +16,39 @@ PRIMARY_PATH = PROJECT_ROOT / "data" / "dev" / "primary.jsonl"
 JUNIOR_PATH = PROJECT_ROOT / "data" / "dev" / "junior.jsonl"
 # The test split is private: gitignored, never published, never sent to
 # third-party APIs by maintainers except for scored evaluation runs.
-TEST_PATH = PROJECT_ROOT / "data" / "private" / "test.jsonl"
+PRIVATE_DIR = PROJECT_ROOT / "data" / "private"
+TEST_PATH = PRIVATE_DIR / "test.jsonl"
+# The pilot is one file per set, so these two splits are folders.
+PILOT_PUBLIC = PROJECT_ROOT / "data" / "dev" / "pilot"
+PILOT_PRIVATE = PRIVATE_DIR / "pilot"
 SPLIT_PATHS = {
     "dev": DEV_PATH,
     "test": TEST_PATH,
     "college": COLLEGE_PATH,
     "primary": PRIMARY_PATH,
     "junior": JUNIOR_PATH,
+    "pilot-public": PILOT_PUBLIC,
+    "pilot-private": PILOT_PRIVATE,
 }
+
+
+PRIVATE_SPLITS = {"test", "pilot-private"}
 
 
 class DataError(ValueError):
     pass
 
 
+def split_files(path: str | Path) -> list[Path]:
+    """The JSONL files behind a split: itself, or every one in a folder."""
+    path = Path(path)
+    return sorted(path.glob("*.jsonl")) if path.is_dir() else [path]
+
+
 def load_jsonl(path: str | Path) -> list[dict]:
     path = Path(path)
+    if path.is_dir():
+        return [item for file in split_files(path) for item in load_jsonl(file)]
     if not path.exists():
         raise DataError(f"{path} not found")
     items: list[dict] = []
@@ -45,6 +62,17 @@ def load_jsonl(path: str | Path) -> list[dict]:
             except json.JSONDecodeError as exc:
                 raise DataError(f"{path}:{lineno}: invalid JSON: {exc}") from exc
     return items
+
+
+def is_private(items: Iterable[dict]) -> bool:
+    """True if any item is marked private or is in the private folder on this computer."""
+    items = list(items)
+    if any(item.get("split") in PRIVATE_SPLITS for item in items):
+        return True
+    ids = {item.get("id") for item in items}
+    return any(
+        item.get("id") in ids for file in PRIVATE_DIR.rglob("*.jsonl") for item in load_jsonl(file)
+    )
 
 
 def resolve_split(split_or_path: str | Path) -> Path:

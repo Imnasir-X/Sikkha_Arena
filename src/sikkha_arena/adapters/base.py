@@ -3,12 +3,31 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Reply:
+    """One completion and what it used. `usage` is empty when the server reports none."""
+
+    text: str
+    usage: dict = field(default_factory=dict)
+    cut_off: bool = False  # stopped by the token limit
 
 
 class Adapter(ABC):
     """Turns a chat message list into one completion string."""
 
     name: str = "adapter"
+    # True when the endpoint promises, per request, not to keep or train on prompts.
+    no_retention: bool = False
+
+    def prepare(self) -> None:  # noqa: B027
+        """Check settings with the server before a run. Raises ValueError if unusable."""
+
+    def complete(self, messages: list[dict], meta: dict | None = None) -> Reply:
+        """The reply with its usage. Adapters that know neither only write `generate`."""
+        return Reply(self.generate(messages, meta=meta))
 
     @abstractmethod
     def generate(self, messages: list[dict], meta: dict | None = None) -> str:

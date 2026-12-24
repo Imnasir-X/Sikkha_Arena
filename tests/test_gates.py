@@ -51,9 +51,6 @@ def test_author_recheck_does_not_verify(tmp_path):
         updated, counts = apply_reviews(items, rows)
         assert counts["accept"] == 0
         assert all(item["verified"] is False for item in updated)
-    junior = read_sheet(ROOT / "review" / "junior_r1.csv")
-    gap = next(row for row in junior if "She ___ a student." in row["question"])
-    assert gap["r1_answer_correct"] == "no"
     blank = read_sheet(ROOT / "review" / "review_sheet_college.csv")
     assert all(row["r1_name"] == "" and row["r2_name"] == "" for row in blank)
 

@@ -22,11 +22,11 @@ from .normalize import (
     nfc,
     normalize_text,
 )
-from .units import parse_unit
+from .units import Unit, parse_unit
 
 # Change this whenever the same reply could get a different score. A resumed run
 # does not reuse scores made by another version.
-SCORING_VERSION = "scoring-v0.3"
+SCORING_VERSION = "scoring-v0.4"
 
 _BN_CHAR = r"\u0980-\u09FF"
 _LABEL = r"[কখগঘ]|[A-Da-d]|[1-4]|[১-৪]"
@@ -242,6 +242,11 @@ def parse_numeric(text: str) -> float | None:
     return found[0] if found else None
 
 
+def unit_of(text: str) -> Unit | None:
+    """The unit of an answer key, or None if scoring does not know it."""
+    return parse_unit(_prep_numbers(text), whole=True)
+
+
 def numeric_match(value: float, key: dict, unit_text: str = "") -> bool:
     """Compare with the key, converting units when both sides name a known one.
 
@@ -250,13 +255,21 @@ def numeric_match(value: float, key: dict, unit_text: str = "") -> bool:
     """
     targets = [key["value"], *key.get("alt_values", [])]
     rel, abs_ = key.get("rel_tol", 0.0), key.get("abs_tol", 0.0)
-    want = parse_unit(_prep_numbers(key.get("unit") or ""), whole=True)
+    want = unit_of(key.get("unit") or "")
     got = parse_unit(unit_text) if want else None
     if want and got:
         if want.dim != got.dim:
             return False
         value *= got.factor / want.factor
     return any(math.isclose(value, t, rel_tol=rel, abs_tol=abs_) for t in targets)
+
+
+def number_is_enough(question: dict) -> bool:
+    """Whether the right number alone earns the marks, so no judge is needed.
+
+    Part ঘ of a creative question asks for reasoning. Its number is only one step of it.
+    """
+    return "numeric" in question["answer_key"] and question.get("label") != BN_LABELS[3]
 
 
 def score_numeric(text: str, key: dict, max_marks: float) -> Score:

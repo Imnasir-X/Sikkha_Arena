@@ -9,6 +9,9 @@ A technical audit of the 28 public physics items is in
 is blank. One key needs a wording fix (`bebench-phy-070` part ক) in the private
 source, then a rebuild. Do not set `verified=true` from that sheet.
 
+The pilot questions use Excel sheets instead of the CSV below. See
+[the teacher pack](../teacher-pack/README.md).
+
 ## 1. Who reviews
 
 Two reviewers per item, working independently, ideally:
@@ -53,7 +56,7 @@ tighten the guidelines and re-review rather than publishing.
 
 ## 2a. College, primary, and junior sheets
 
-The 43 college items are `data/dev/college.jsonl`. Their topic ids are provisional.
+The 44 college items are `data/dev/college.jsonl`. Their topic ids are provisional.
 nctb-data 0.1.0 publishes structure for Class 9–10 physics only
 (`nctb:phy:c9-10:bn` and `nctb:phy:c9-10:en`), so `data/topic_gap.csv` leaves
 `shared_topic_id` empty and sets status `no_nctb_data_bundle`. Do not invent a
@@ -117,7 +120,7 @@ and the private split was not used. A teacher still scores the sheet blind.
 - [x] Dataset licence chosen: CC BY 4.0, written into the public items (`docs/licensing.md`).
       Reviewer credit, private-test terms, and NCTB permission are still open.
 - [ ] Decide on the reviewer credit / consent wording (names in the card?).
-- [ ] Baselines: 5-8 local models, temperature 0, 1024 tokens, with and without MCP, on the private test split. `scripts/run_local_baselines.py` refuses mocks and third-party APIs. The public report keeps primary, junior, SSC, and college in separate columns. This machine has not run it: the private file is absent and no local server is up (`review/baselines_public_report.md`).
+- [ ] Baselines: 5-8 local models, the locked protocol, with and without MCP, on the private test split. `scripts/run_local_baselines.py` refuses mocks and third-party APIs. The public report keeps primary, junior, SSC, and college in separate columns. This machine has not run it: the private file is absent and no local server is up (`review/baselines_public_report.md`).
 - [ ] Private split backed up privately; `data/private/` confirmed absent from git (`git status`, `git check-ignore`).
 - [ ] Canary present in every released file; commitments regenerated after the last edit.
 - [ ] Re-read the Hugging Face card (`hf/README.md`) and publish the dataset. The GitHub repo exists. The card is still a draft.

@@ -57,7 +57,7 @@ CHECK_METHODS = {
     "author_subject_knowledge",
     "reference_checked",
 }
-SPLITS = {"dev", "test", "college", "primary", "junior"}
+SPLITS = {"dev", "test", "college", "primary", "junior", "pilot-public", "pilot-private"}
 
 ID_RE = re.compile(r"^bebench-phy-[0-9]{3}$")
 TOPIC_RE = re.compile(r"^nctb:phy:c9-10:(bn|en):ch[0-9]{2}:t[0-9]{2}(:s[0-9]{2})?$")
@@ -244,7 +244,7 @@ def validate_item(item: Any) -> list[str]:
     if item["verified"] is not False and item["verified"] is not True:
         errs.append(f"{iid}: verified must be a boolean")
     if item["split"] not in SPLITS:
-        errs.append(f"{iid}: split must be dev, test, college, primary, or junior")
+        errs.append(f"{iid}: split must be one of {', '.join(sorted(SPLITS))}")
 
     tt = item["task_type"]
     band = class_band(item["class_level"]) if isinstance(item.get("class_level"), list) else None

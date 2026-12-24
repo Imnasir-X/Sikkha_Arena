@@ -1,7 +1,7 @@
 """LLM-judge calibration against human-scored answers.
 
 1. `make_sheet`: sample written-answer units (short answers with text keys and
-   srijonshil parts without a numeric key) from one or more prediction files into
+   srijonshil parts that need more than a number) from one or more prediction files into
    a CSV. Teachers fill `human_score` (and `human_grader`) blind to the judge.
 2. `run_calibration`: score the same answers with the judge and report agreement:
    exact agreement, within-1-mark agreement, mean absolute error, quadratic
@@ -20,8 +20,10 @@ from pathlib import Path
 
 from .agreement import cohens_kappa, interpret_kappa, percent_agreement
 from .curriculum import describe, exam_label
+from .harness import Usage, guard_private
 from .judge import Judge
-from .loader import load_jsonl
+from .loader import is_private, load_jsonl
+from .scoring import number_is_enough
 
 SHEET_COLS = [
     "unit_id", "item_id", "part", "model", "exam", "question", "reference_answer", "marking_rubric",
@@ -41,7 +43,7 @@ def written_units(items: list[dict], preds: list[dict], model: str) -> list[dict
         elif it["task_type"] == "srijonshil":
             outs = {x["label"]: x.get("output", "") for x in p.get("parts", [])}
             for part in it["parts"]:
-                if "numeric" not in part["answer_key"]:
+                if not number_is_enough(part):
                     units.append(_unit(it, part, outs.get(part["label"], ""), model))
     return units
 
@@ -180,14 +182,24 @@ def judge_decision(report: dict) -> dict:
     return {"accepted": not reasons, "reasons": reasons}
 
 
-def run_calibration(sheet: str | Path, judge: Judge, out_csv: str | Path | None = None) -> dict:
+def run_calibration(
+    sheet: str | Path,
+    judge: Judge,
+    out_csv: str | Path | None = None,
+    *,
+    send_private: bool = False,
+) -> dict:
     rows = read_sheet(sheet)
+    if is_private({"id": r.get("item_id")} for r in rows):
+        guard_private(judge.adapter, send_private)
+    judge.adapter.prepare()
+    spent = Usage()
     human, jud, mx = [], [], []
     for r in rows:
         if not str(r.get("human_score", "")).strip():
             continue
         m = float(r["max_marks"])
-        score, raw = judge.grade(
+        score, reply = judge.grade_reply(
             r["question"],
             r["reference_answer"],
             json.loads(r["marking_rubric"]),
@@ -196,7 +208,8 @@ def run_calibration(sheet: str | Path, judge: Judge, out_csv: str | Path | None 
             exam=r.get("exam") or "",
         )
         r["judge_score"] = "" if score is None else score
-        r["judge_raw"] = raw[:500]
+        r["judge_raw"] = reply.text[:500]
+        spent.add("judge", reply)
         if score is None:
             continue
         human.append(float(r["human_score"]))
@@ -212,6 +225,7 @@ def run_calibration(sheet: str | Path, judge: Judge, out_csv: str | Path | None 
                 for r in rows
                 if str(r.get("human_score", "")).strip() and not (r.get("exam") or "").strip()
             ),
+            "usage": spent.roles,
             **agreement_stats(human, jud, mx),
         }
     )

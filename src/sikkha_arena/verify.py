@@ -22,13 +22,23 @@ _ALLOWED_NODES = (
 
 
 def safe_eval(expr: str) -> float:
+    if len(expr) > 500:
+        raise ValueError("expression is too long")
     tree = ast.parse(expr, mode="eval")
     for node in ast.walk(tree):
         if not isinstance(node, _ALLOWED_NODES):
             raise ValueError(f"disallowed syntax in expression: {type(node).__name__}")
         if isinstance(node, ast.Name) and node.id not in _ALLOWED_FUNCS:
             raise ValueError(f"unknown name '{node.id}' in expression")
-    return float(eval(compile(tree, "<expr>", "eval"), {"__builtins__": {}}, _ALLOWED_FUNCS))
+        if isinstance(node, ast.Constant):
+            if type(node.value) not in (int, float):
+                raise ValueError(f"{node.value!r} is not a number")
+            # As floats, 9**9**9 overflows at once. As integers it would never finish.
+            node.value = float(node.value)
+    value = float(eval(compile(tree, "<expr>", "eval"), {"__builtins__": {}}, _ALLOWED_FUNCS))
+    if not math.isfinite(value):
+        raise ValueError("expression has no finite result")
+    return value
 
 
 def _check_numeric(where: str, key: dict, chk: dict, errs: list[str]) -> None:
@@ -59,7 +69,7 @@ def check_item(item: dict) -> list[str]:
             hits = [o["label"] for o in item["options"] if matches(o["text"])]
             if hits != [label]:
                 errs.append(f"{iid}: expression {got} matches options {hits}, key is {label}")
-    except (ValueError, SyntaxError, ZeroDivisionError, KeyError) as exc:
+    except (ValueError, SyntaxError, ArithmeticError, KeyError, TypeError) as exc:
         errs.append(f"{iid}: cannot verify: {exc}")
     return errs
 

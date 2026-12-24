@@ -48,9 +48,10 @@ against the usual school rule.
 
 `bebench-phy-070` part ক says acceleration is the rate at which speed increases.
 The definition to accept is the rate of change of velocity. That includes
-slowing down and a change of direction. The correction belongs in
-`data/private/source/`, then a rebuild. This audit does not edit the public
-JSONL.
+slowing down and a change of direction. Corrected on 2026-12-26 in version
+0.1.1 of the item. The same edit is still needed in `data/private/source/`, or
+the next rebuild of the public file will undo it. The row above and
+`physics_dev_r1.csv` describe version 0.1.0.
 
 ## Why nothing is verified
 

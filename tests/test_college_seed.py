@@ -81,7 +81,7 @@ def test_college_oracle_is_not_a_pass(tmp_path):
 def test_pass_mark_appears_only_when_the_band_is_checked():
     class Model:
         temperature = 0.0
-        max_tokens = 1024
+        max_tokens = 8192
 
     checked = [
         {"verified": True, "class_level": [9, 10]},

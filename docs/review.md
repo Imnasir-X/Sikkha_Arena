@@ -44,7 +44,8 @@ An adjudicator (the owner or a third teacher) settles disagreements.
    (percent agreement and Cohen's kappa for verdict and each yes/no field, plus how many
    rows need adjudication). Publish this report with the release.
 5. Adjudicate rows where verdicts differ (`adjudicator`, `final_verdict`, `final_notes`).
-6. Make the corrections in `data/private/source/` (never hand-edit the JSONL), rebuild
+6. Make the corrections in `data/private/source/`, or in `scripts/physics_dev_revisions.py` for the
+   15 public questions listed there (never hand-edit the JSONL), rebuild
    with `uv run python scripts/build_seed.py`, re-export, and re-review revised items.
 7. Apply verdicts:
    `uv run sikkha-arena review-apply sheet.csv --split dev` (and `--split test`). An

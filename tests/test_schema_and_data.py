@@ -1,4 +1,5 @@
 import copy
+import importlib.util
 import json
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def test_numeric_keys_recompute(all_items):
 def test_every_item_has_canary_version_topic_and_is_unverified(all_items):
     for it in all_items:
         assert it["canary"] == CANARY
-        assert it["version"] in {"0.1.0", "0.1.1"}
+        assert it["version"] in {"0.1.0", "0.1.1", "0.3.0"}
         assert it["topic_id"].startswith("nctb:phy:c9-10:bn:ch")
         assert it["verified"] is False  # nothing is human-reviewed yet
         assert it["source"]["type"] == "original_syllabus_aligned"
@@ -109,3 +110,12 @@ def test_commitments_match_private_split():
 def test_dev_file_is_valid_json_lines():
     for line in DEV_PATH.read_text(encoding="utf-8").splitlines():
         json.loads(line)
+
+
+def test_public_physics_keeps_its_revised_questions(dev):
+    path = ROOT / "scripts" / "physics_dev_revisions.py"
+    spec = importlib.util.spec_from_file_location("physics_dev_revisions", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert set(module.REVISIONS) <= {item["id"] for item in dev}
+    assert module.apply_revisions(dev) == dev

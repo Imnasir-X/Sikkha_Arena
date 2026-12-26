@@ -34,8 +34,8 @@ Rules for every set:
 
 - **Private and public:** 40 private questions decide the ranking. 10 public ones (6 MCQ,
   2 short, 2 creative) show people what the test looks like.
-- **Difficulty:** about 15 easy, 22 medium and 13 hard. Most current questions are easy,
-  so they would not separate strong models.
+- **Difficulty:** about 15 easy, 22 medium and 13 hard. A set of mostly easy questions
+  would not separate strong models.
 - **MCQ keys:** each of ক, খ, গ, ঘ is correct 6 to 9 times out of 30.
 - **Coverage:** at least 6 chapters. HSC is split evenly between paper 1 and paper 2.
 - **Original only:** no board papers, guide books or textbook exercises, as in

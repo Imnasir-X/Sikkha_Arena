@@ -16,10 +16,26 @@ All were read and solved again. Changes:
 
 Still open:
 
-- 79 of 97 are easy. These files show the format. They are too easy to rank strong models.
+- The 79 easy questions were replaced the same day. See "Harder public questions" below.
 - The private source of the physics file and the 52-question private test split are not on the
-  computer used for this audit. The physics fix must also be made in that source.
+  computer used for this audit. The `bebench-phy-070` fix must also be made in that source. The 15
+  replaced physics questions are safe: `build_seed.py` applies `scripts/physics_dev_revisions.py`.
 - Some chapter numbers, such as opportunity cost in economics, need a teacher with the book.
+
+### Harder public questions (79 replaced)
+
+Every question marked easy was replaced: 40 college, 15 class 9-10 physics, 13 class 6-8 and 11
+class 5. The public files now hold 62 medium and 35 hard questions. A replaced question keeps its id,
+class, chapter and type, and has version `0.3.0`. Its `source` says that Claude drafted it.
+
+- "Medium" and "hard" are for a student of that class. They are the drafter's guess: no student or
+  model has been tested on them. A strong model may still find many of them easy.
+- Wrong options are mostly the results of common mistakes, such as halving only one way of an echo.
+- All stored calculations were recomputed. 22 answers were also found a second way, by simulation,
+  search or counting.
+- Facts, chapter fit and wording need two teachers. Check first: the constitution questions
+  (articles 33 and 142), the ছন্দ and সন্ধি questions, and the insurance average clause.
+- Results from before this change cannot be compared with new ones.
 
 ## New private drafts (240)
 

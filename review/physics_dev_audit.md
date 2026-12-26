@@ -53,6 +53,9 @@ slowing down and a change of direction. Corrected on 2026-12-26 in version
 the next rebuild of the public file will undo it. The row above and
 `physics_dev_r1.csv` describe version 0.1.0.
 
+On 2026-12-26, 15 easy questions were replaced (version 0.3.0, listed in
+`scripts/physics_dev_revisions.py`). This audit does not cover the new ones.
+
 ## Why nothing is verified
 
 `syllabus_ok` is no on every row. The chapter titles match the items, and the

@@ -6,7 +6,14 @@ import pytest
 
 from sikkha_arena.cli import main
 from sikkha_arena.harness import _score_written
-from sikkha_arena.loader import COLLEGE_PATH, JUNIOR_PATH, PRIMARY_PATH, load_jsonl
+from sikkha_arena.loader import (
+    COLLEGE_PATH,
+    DEV_PATH,
+    JUNIOR_PATH,
+    PRIMARY_PATH,
+    load_jsonl,
+    write_jsonl,
+)
 from sikkha_arena.quality import balance_answer_keys, check_quality
 from sikkha_arena.scoring import number_is_enough
 
@@ -99,14 +106,16 @@ def test_balancing_moves_the_right_answer_without_changing_it():
 
 def test_public_seeds_have_no_pattern_or_repeat():
     found = check_quality(
-        [i for p in (COLLEGE_PATH, PRIMARY_PATH, JUNIOR_PATH) for i in load_jsonl(p)]
+        [i for p in (COLLEGE_PATH, PRIMARY_PATH, JUNIOR_PATH, DEV_PATH) for i in load_jsonl(p)]
     )
-    assert [f for f in found if not f.startswith("difficulty:")] == []
+    assert found == []
 
 
-def test_command_line_reports_and_fails(capsys):
-    assert main(["quality", "primary"]) == 0
-    assert main(["quality", "college", "primary", "junior"]) == 1
+def test_command_line_reports_and_fails(capsys, tmp_path):
+    assert main(["quality", "college", "primary", "junior", "dev"]) == 0
+    easy = tmp_path / "easy.jsonl"
+    write_jsonl(easy, [{**item, "difficulty": "easy"} for item in load_jsonl(COLLEGE_PATH)])
+    assert main(["quality", str(easy)]) == 1
     assert "questions are easy" in capsys.readouterr().out
 
 

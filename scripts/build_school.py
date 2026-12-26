@@ -23,6 +23,10 @@ from sikkha_arena.verify import check_items  # noqa: E402
 
 VERSION = "0.2.1"
 CREATED = "2026-11-13"
+# Harder questions that replaced the easiest ones. They were drafted by an AI model.
+REVISED = "2026-12-26"
+REVISED_VERSION = "0.3.0"
+REVISED_AUTHOR = "Drafted by Claude (AI) for Nasir Khan, GitHub Imnasir-X"
 DATA_LICENSE = "CC BY 4.0"
 AUTHOR = "Sikkha_Arena maintainers (drafted for Nasir Khan, GitHub Imnasir-X)"
 LABELS = ("ক", "খ", "গ", "ঘ")
@@ -41,7 +45,14 @@ class Bank:
         return f"bebench-{code}-{span}-{self._n[code]:03d}"
 
     def _add(
-        self, subject: str, classes: list[int], chapter: int, title: str, topic: int, body: dict
+        self,
+        subject: str,
+        classes: list[int],
+        chapter: int,
+        title: str,
+        topic: int,
+        body: dict,
+        created: str = CREATED,
     ):
         code = SUBJECTS[subject].topic_code
         language = "en" if subject == "english" else "bn"
@@ -49,7 +60,7 @@ class Bank:
         span = "c5" if self.band == "primary" else "c6-8"
         item = {
             "id": self._id(code),
-            "version": VERSION,
+            "version": VERSION if created == CREATED else REVISED_VERSION,
             "schema_version": "0.2",
             "canary": CANARY,
             "language": language,
@@ -65,13 +76,13 @@ class Bank:
             "source": {
                 "type": "original_syllabus_aligned",
                 "citation": (
-                    f"Original item written for Sikkha_Arena school seed ({CREATED}); "
+                    f"Original item written for Sikkha_Arena school seed ({created}); "
                     f"aligned to the NCTB {name} syllabus, class {classes}, "
                     f"chapter {chapter} '{title}'. "
                     "Not copied from any textbook exercise or education-board question paper."
                 ),
-                "author": AUTHOR,
-                "created": CREATED,
+                "author": AUTHOR if created == CREATED else REVISED_AUTHOR,
+                "created": created,
                 "license": DATA_LICENSE,
                 "syllabus_reference": "NCTB primary and junior syllabus. Topic ids are provisional.",
             },
@@ -91,7 +102,9 @@ class Bank:
         label,
         explanation,
         expression=None,
+        difficulty="easy",
         thinking="knowledge",
+        created=CREATED,
     ):
         check = {"method": "author_subject_knowledge"}
         if expression is not None:
@@ -116,10 +129,11 @@ class Bank:
                 "marking_rubric": [{"criterion": "সঠিক বিকল্প", "marks": 1}],
                 "max_marks": 1,
                 "explanation": explanation,
-                "difficulty": "easy",
+                "difficulty": difficulty,
                 "thinking_level": thinking,
                 "answer_check": check,
             },
+            created,
         )
 
     def short(
@@ -136,7 +150,9 @@ class Bank:
         numeric=None,
         expression=None,
         rubric=None,
+        difficulty="easy",
         thinking="application",
+        created=CREATED,
     ):
         key = {"text": text, "aliases": list(aliases or [])}
         check = {"method": "author_subject_knowledge"}
@@ -157,10 +173,11 @@ class Bank:
                 "marking_rubric": rubric or [{"criterion": f"সঠিক উত্তর: {text}", "marks": 1}],
                 "max_marks": 1,
                 "explanation": explanation,
-                "difficulty": "easy",
+                "difficulty": difficulty,
                 "thinking_level": thinking,
                 "answer_check": check,
             },
+            created,
         )
 
 
@@ -173,12 +190,14 @@ def build_primary() -> list[dict]:
         2,
         "যোগ ও বিয়োগ",
         1,
-        "১২৫ + ৮৭ কত?",
-        ["২১২", "২০২", "১১২", "২১২০"],
+        "একটি সংখ্যা থেকে ২৭৫ বিয়োগ করার কথা ছিল। রিমা ভুল করে ২৭৫ যোগ করে ৯০০ পেল। সঠিক ফল কত?",
+        ["৩৫০", "৬২৫", "১১৭৫", "৪৫০"],
         "ক",
-        "১২৫ + ৮৭ = ২১২।",
-        expression="125+87",
+        "সংখ্যাটি ৯০০ − ২৭৫ = ৬২৫। সঠিক ফল ৬২৫ − ২৭৫ = ৩৫০।",
+        expression="900-275-275",
+        difficulty="medium",
         thinking="application",
+        created=REVISED,
     )
     b.short(
         "mathematics",
@@ -186,11 +205,14 @@ def build_primary() -> list[dict]:
         4,
         "ক্ষেত্রফল",
         1,
-        "৮ মিটার লম্বা ও ৫ মিটার চওড়া একটি আয়তক্ষেত্রের ক্ষেত্রফল কত বর্গমিটার?",
-        "ক্ষেত্রফল = ৮ × ৫ = ৪০ বর্গমিটার",
-        "৪০ বর্গমিটার।",
-        numeric=(40.0, "বর্গমিটার"),
-        expression="8*5",
+        "২০ মিটার লম্বা ও ১৫ মিটার চওড়া একটি বাগানের ভেতরের চারদিকে ২ মিটার চওড়া রাস্তা আছে। রাস্তাটির ক্ষেত্রফল কত বর্গমিটার?",
+        "১২৪ বর্গমিটার",
+        "রাস্তা বাদে বাগান ১৬ মিটার লম্বা ও ১১ মিটার চওড়া। রাস্তার ক্ষেত্রফল = ৩০০ − ১৭৬ = ১২৪ বর্গমিটার। দুই পাশেই ২ মিটার করে কমে।",
+        numeric=(124.0, "বর্গমিটার"),
+        expression="20*15-(20-4)*(15-4)",
+        difficulty="hard",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "mathematics",
@@ -198,11 +220,14 @@ def build_primary() -> list[dict]:
         3,
         "গুণ ও ভাগ",
         1,
-        "৩৬ এর অর্ধেক কত?",
-        "৩৬ ÷ ২ = ১৮",
-        "১৮।",
-        numeric=(18.0, ""),
-        expression="36/2",
+        "৪ হালি ডিমের দাম ১৯২ টাকা। একই দরে ১৫টি ডিমের দাম কত টাকা? (১ হালি = ৪টি)",
+        "১৮০ টাকা",
+        "৪ হালিতে ১৬টি ডিম। একটির দাম ১৯২ ÷ ১৬ = ১২ টাকা, তাই ১৫টির দাম ১৮০ টাকা।",
+        numeric=(180.0, "টাকা"),
+        expression="192/(4*4)*15",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "bangla",
@@ -210,10 +235,13 @@ def build_primary() -> list[dict]:
         1,
         "বিপরীত শব্দ",
         1,
-        "«দিন» এর বিপরীত শব্দ কোনটি?",
-        ["রাত", "সকাল", "আলো", "দুপুর"],
+        "কোন জোড়ার শব্দ দুটি একে অন্যের বিপরীত নয়?",
+        ["আকাশ – গগন", "উদয় – অস্ত", "সরল – জটিল", "লাভ – ক্ষতি"],
         "ক",
-        "দিন এর বিপরীত শব্দ রাত।",
+        "আকাশ ও গগন একই অর্থের শব্দ। বাকি জোড়াগুলো বিপরীত শব্দ।",
+        difficulty="medium",
+        thinking="comprehension",
+        created=REVISED,
     )
     b.short(
         "bangla",
@@ -221,11 +249,13 @@ def build_primary() -> list[dict]:
         2,
         "পদ",
         1,
-        "«কলম» কোন পদ?",
-        "বিশেষ্য",
-        "কলম একটি বস্তুর নাম, তাই বিশেষ্য।",
-        aliases=["noun"],
-        thinking="knowledge",
+        "«মিনা ভালো মেয়ে, তাই সবাই তাকে ভালোবাসে।» বাক্যটিতে সর্বনাম পদ কয়টি?",
+        "২টি",
+        "«সবাই» ও «তাকে» সর্বনাম। «মিনা» ও «মেয়ে» বিশেষ্য।",
+        aliases=["২", "দুটি", "দুইটি", "দুই"],
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "english",
@@ -233,10 +263,18 @@ def build_primary() -> list[dict]:
         1,
         "Grammar",
         1,
-        "Choose the plural of 'child'.",
-        ["children", "childs", "childes", "child"],
+        "Which sentence is correct?",
+        [
+            "The children are playing with their toys.",
+            "The childrens are playing with their toys.",
+            "The children is playing with their toys.",
+            "The childs are playing with their toys.",
+        ],
         "ক",
-        "The plural of child is children.",
+        "Children is already plural, so it takes are and no extra s.",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "english",
@@ -244,10 +282,13 @@ def build_primary() -> list[dict]:
         2,
         "Vocabulary",
         1,
-        "Write the opposite of 'hot'.",
-        "cold",
-        "The opposite of hot is cold.",
+        "Write one word for a person who travels into space.",
+        "astronaut",
+        "A person who travels into space is an astronaut. A pilot flies aircraft.",
+        aliases=["cosmonaut", "an astronaut"],
+        difficulty="medium",
         thinking="knowledge",
+        created=REVISED,
     )
     b.mcq(
         "elementary_science",
@@ -255,10 +296,18 @@ def build_primary() -> list[dict]:
         3,
         "উদ্ভিদ",
         1,
-        "উদ্ভিদ কোন প্রক্রিয়ায় নিজের খাদ্য তৈরি করে?",
-        ["সালোকসংশ্লেষণ", "শ্বসন", "বাষ্পীভবন", "ঘনীভবন"],
+        "একটি টবের গাছকে এক সপ্তাহ বন্ধ অন্ধকার আলমারিতে রাখা হলো এবং পরিমাণমতো পানি দেওয়া হলো। তবু পাতা হলদে হয়ে গেল। এর প্রধান কারণ কী?",
+        [
+            "আলোর অভাবে খাদ্য তৈরি বন্ধ ছিল",
+            "মাটিতে পানির অভাব ছিল",
+            "গাছটি বেশি খাদ্য তৈরি করেছিল",
+            "গাছের শ্বাস নেওয়ার দরকার ছিল না",
+        ],
         "ক",
-        "উদ্ভিদ সালোকসংশ্লেষণে খাদ্য তৈরি করে।",
+        "সবুজ পাতায় খাদ্য তৈরি করতে আলো লাগে। অন্ধকারে সালোকসংশ্লেষণ হয় না, তাই পাতা সবুজ রং হারায়।",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "elementary_science",
@@ -266,11 +315,14 @@ def build_primary() -> list[dict]:
         4,
         "পরিমাপ",
         1,
-        "২ লিটার কত মিলিলিটার?",
-        "২ × ১০০০ = ২০০০ মিলিলিটার",
-        "২ লিটার = ২০০০ মিলিলিটার।",
-        numeric=(2000.0, "মিলিলিটার"),
-        expression="2*1000",
+        "একটি বোতলে ২.৫ লিটার পানি আছে। তা থেকে ২০০ মিলিলিটারের ৭টি গ্লাস ভরা হলো। বোতলে আর কত মিলিলিটার পানি রইল?",
+        "১১০০ মিলিলিটার",
+        "২.৫ লিটার = ২৫০০ মিলিলিটার। গ্লাসে গেল ২০০ × ৭ = ১৪০০ মিলিলিটার, রইল ১১০০ মিলিলিটার।",
+        numeric=(1100.0, "মিলিলিটার"),
+        expression="2.5*1000-200*7",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "bangladesh_and_global_studies",
@@ -278,10 +330,13 @@ def build_primary() -> list[dict]:
         1,
         "আমাদের দেশ",
         1,
-        "বাংলাদেশের রাজধানী কোনটি?",
-        ["ঢাকা", "চট্টগ্রাম", "খুলনা", "রাজশাহী"],
+        "মিয়ানমারের সাথে বাংলাদেশের স্থলসীমান্ত দেশের কোন দিকে?",
+        ["দক্ষিণ-পূর্ব", "উত্তর-পূর্ব", "দক্ষিণ-পশ্চিম", "উত্তর-পশ্চিম"],
         "ক",
-        "বাংলাদেশের রাজধানী ঢাকা।",
+        "মিয়ানমার বাংলাদেশের দক্ষিণ-পূর্বে। অন্য তিন দিকের স্থলসীমান্ত ভারতের সাথে।",
+        difficulty="medium",
+        thinking="knowledge",
+        created=REVISED,
     )
     b.short(
         "bangladesh_and_global_studies",
@@ -289,11 +344,13 @@ def build_primary() -> list[dict]:
         2,
         "স্বাধীনতা",
         1,
-        "বাংলাদেশ কোন সালে স্বাধীন হয়?",
-        "১৯৭১",
-        "বাংলাদেশ ১৯৭১ সালে স্বাধীন হয়।",
-        aliases=["1971"],
+        "১৯৭১ সালের ১৭ এপ্রিল বাংলাদেশের প্রথম সরকার যে স্থানে শপথ নেয়, তা বর্তমানে কোন জেলায়?",
+        "মেহেরপুর",
+        "শপথ হয় বৈদ্যনাথতলায়, যা পরে মুজিবনগর নামে পরিচিত হয়। স্থানটি এখন মেহেরপুর জেলায়।",
+        aliases=["মেহেরপুর জেলা", "meherpur"],
+        difficulty="medium",
         thinking="knowledge",
+        created=REVISED,
     )
     balance_answer_keys(b.items, "primary")
     return b.items
@@ -308,11 +365,14 @@ def build_junior() -> list[dict]:
         5,
         "শতকরা",
         1,
-        "১৫০ এর ২০% কত?",
-        "১৫০ × ২০/১০০ = ৩০",
-        "৩০।",
-        numeric=(30.0, ""),
-        expression="150*20/100",
+        "একটি পণ্যের দাম প্রথমে ২০% বাড়ানো হলো। পরে নতুন দামের ওপর ২০% ছাড় দেওয়ায় দাম হলো ১৯২০ টাকা। শুরুতে দাম কত টাকা ছিল?",
+        "২০০০ টাকা",
+        "শেষ দাম = শুরুর দাম × ১.২ × ০.৮ = শুরুর দাম × ০.৯৬। তাই শুরুর দাম ১৯২০ ÷ ০.৯৬ = ২০০০ টাকা। বৃদ্ধি ও ছাড় কাটাকাটি হয় না।",
+        numeric=(2000.0, "টাকা"),
+        expression="1920/(1.2*0.8)",
+        difficulty="hard",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "mathematics",
@@ -320,11 +380,14 @@ def build_junior() -> list[dict]:
         2,
         "পূর্ণসংখ্যা",
         1,
-        "(−৫) + ১২ কত?",
-        "(−৫) + ১২ = ৭",
-        "৭।",
-        numeric=(7.0, ""),
-        expression="-5+12",
+        "(−১৮) ÷ ৩ − {৭ − (−২) × (−৫)} এর মান কত?",
+        "−৩",
+        "(−১৮) ÷ ৩ = −৬। (−২) × (−৫) = ১০, তাই বন্ধনীর মান ৭ − ১০ = −৩। −৬ − (−৩) = −৩।",
+        numeric=(-3.0, ""),
+        expression="-18/3-(7-(-2)*(-5))",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "mathematics",
@@ -332,12 +395,14 @@ def build_junior() -> list[dict]:
         3,
         "ভগ্নাংশ",
         1,
-        "৩৬ এর ৩/৪ অংশ কত?",
-        ["২৭", "২৪", "১২", "৪৮"],
+        "একটি ড্রামের ২/৫ অংশ পানিতে পূর্ণ। আরও ২১ লিটার পানি ঢাললে ড্রামটির ৩/৪ অংশ পূর্ণ হয়। ড্রামটিতে মোট কত লিটার পানি ধরে?",
+        ["৬০ লিটার", "২৮ লিটার", "৮৪ লিটার", "৫২.৫ লিটার"],
         "ক",
-        "৩৬ × ৩/৪ = ২৭।",
-        expression="36*3/4",
+        "২১ লিটার হলো ৩/৪ − ২/৫ = ৭/২০ অংশ। তাই পুরো ড্রামে ২১ × ২০/৭ = ৬০ লিটার ধরে।",
+        expression="21/(3/4-2/5)",
+        difficulty="hard",
         thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "general_science",
@@ -345,10 +410,14 @@ def build_junior() -> list[dict]:
         6,
         "শব্দ",
         1,
-        "নিচের কোন মাধ্যমে শব্দ চলতে পারে না?",
-        ["ইস্পাত", "পানি", "বায়ু", "শূন্যস্থান"],
-        "ঘ",
-        "শব্দের চলার জন্য মাধ্যম লাগে। শূন্যস্থানে শব্দ চলে না।",
+        "পাহাড়ের সামনে দাঁড়িয়ে শব্দ করে একজন ৩ সেকেন্ড পর প্রতিধ্বনি শুনল। সে পাহাড়ের দিকে ৮৫ মিটার এগিয়ে আবার শব্দ করলে কত সেকেন্ড পর প্রতিধ্বনি শুনবে? (শব্দের বেগ ৩৪০ মিটার/সেকেন্ড)",
+        ["২.৫", "২.৭৫", "১.২৫", "১.৫"],
+        "ক",
+        "প্রথম দূরত্ব ৩৪০ × ৩ ÷ ২ = ৫১০ মিটার, পরে ৪২৫ মিটার। সময় = ২ × ৪২৫ ÷ ৩৪০ = ২.৫ সেকেন্ড। শব্দ যায় ও ফিরে আসে, তাই দূরত্ব দুবার কমে।",
+        expression="2*(340*3/2-85)/340",
+        difficulty="hard",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "general_science",
@@ -356,11 +425,14 @@ def build_junior() -> list[dict]:
         2,
         "গতি",
         1,
-        "একটি সাইকেল ২০ সেকেন্ডে ১০০ মিটার গেল। সাইকেলটির দ্রুতি কত মিটার প্রতি সেকেন্ড?",
-        "দ্রুতি = ১০০/২০ = ৫ m/s",
-        "৫ m/s।",
-        numeric=(5.0, "m/s"),
-        expression="100/20",
+        "একজন সাইকেলচালক প্রথম ১২০ মিটার ৬ মিটার/সেকেন্ড এবং পরের ১২০ মিটার ৪ মিটার/সেকেন্ড দ্রুতিতে গেল। পুরো পথে তার গড় দ্রুতি কত মিটার/সেকেন্ড?",
+        "৪.৮ মিটার/সেকেন্ড",
+        "সময় লাগে ২০ + ৩০ = ৫০ সেকেন্ড। গড় দ্রুতি = ২৪০ ÷ ৫০ = ৪.৮ মিটার/সেকেন্ড। দুই দ্রুতির সরল গড় ৫ সঠিক নয়।",
+        numeric=(4.8, "m/s"),
+        expression="(120+120)/(120/6+120/4)",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "ict",
@@ -368,11 +440,13 @@ def build_junior() -> list[dict]:
         1,
         "তথ্য",
         1,
-        "একটি বাইটে কত বিট?",
-        ["৪", "৮", "১৬", "৩২"],
-        "খ",
-        "১ বাইট = ৮ বিট।",
-        expression="8",
+        "একটি পেনড্রাইভে ৩ GB জায়গা খালি আছে। প্রতিটি ছবির আকার ৫ MB হলে সর্বাধিক কয়টি সম্পূর্ণ ছবি রাখা যাবে? (১ GB = ১০২৪ MB)",
+        ["৬১৪", "৬১৫", "৬০০", "৫১২"],
+        "ক",
+        "৩ × ১০২৪ = ৩০৭২ MB। ৩০৭২ ÷ ৫ = ৬১৪.৪, তাই সম্পূর্ণ ছবি ৬১৪টি।",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "ict",
@@ -380,11 +454,14 @@ def build_junior() -> list[dict]:
         3,
         "সংখ্যা পদ্ধতি",
         1,
-        "দ্বিমিক সংখ্যা ১০১১ এর দশমিক মান কত?",
-        "১×৮ + ০×৪ + ১×২ + ১×১ = ১১",
-        "১১।",
-        numeric=(11.0, ""),
-        expression="1*8+0*4+1*2+1",
+        "দ্বিমিক সংখ্যা ১১০১ ও ১০১ এর গুণফল দশমিক পদ্ধতিতে কত?",
+        "৬৫",
+        "১১০১ = ৮ + ৪ + ১ = ১৩ এবং ১০১ = ৪ + ১ = ৫। গুণফল ৬৫।",
+        numeric=(65.0, ""),
+        expression="(8+4+1)*(4+1)",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "bangla",
@@ -392,10 +469,13 @@ def build_junior() -> list[dict]:
         2,
         "পদ",
         1,
-        "যে পদ দিয়ে কাজ বোঝায় তাকে কী বলে?",
-        ["ক্রিয়া", "বিশেষ্য", "বিশেষণ", "সর্বনাম"],
+        "কোন বাক্যে «ভালো» শব্দটি ক্রিয়াবিশেষণ হিসেবে ব্যবহৃত হয়েছে?",
+        ["মেয়েটি ভালো লেখে।", "ছেলেটি খুব ভালো।", "সবাই তোমার ভালো চায়।", "ভালো বই মনের খোরাক।"],
         "ক",
-        "কাজ বোঝালে সেই পদ ক্রিয়া।",
+        "«ভালো লেখে» অংশে শব্দটি লেখার ধরন বোঝায়। অন্য বাক্যে তা বিশেষণ বা বিশেষ্য।",
+        difficulty="hard",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "bangla",
@@ -403,11 +483,12 @@ def build_junior() -> list[dict]:
         1,
         "বিপরীত শব্দ",
         1,
-        "«বড়» এর বিপরীত শব্দ কী?",
-        "ছোট",
-        "বড় এর বিপরীত শব্দ ছোট।",
-        aliases=["ক্ষুদ্র"],
+        "«অর্বাচীন» শব্দের বিপরীত শব্দ কী?",
+        "প্রাচীন",
+        "অর্বাচীন অর্থ নবীন বা আধুনিক কালের। বিপরীত শব্দ প্রাচীন।",
+        difficulty="hard",
         thinking="knowledge",
+        created=REVISED,
     )
     b.mcq(
         "english",
@@ -415,10 +496,13 @@ def build_junior() -> list[dict]:
         2,
         "Grammar",
         1,
-        "Choose the past form of 'go'.",
-        ["went", "goed", "gone", "going"],
+        "Choose the correct option: By the time we reached the station, the train ___.",
+        ["had left", "has left", "leaves", "will leave"],
         "ক",
-        "The past form of go is went.",
+        "The train left before another past action (we reached), so the past perfect is needed.",
+        difficulty="medium",
+        thinking="application",
+        created=REVISED,
     )
     b.short(
         "english",
@@ -426,10 +510,12 @@ def build_junior() -> list[dict]:
         1,
         "Grammar",
         1,
-        "Fill the gap with the present form of 'be': She ___ a student.",
-        "is",
-        "She is a student.",
+        "Fill the gap with the correct past form of 'be': Neither the teacher nor the students ___ in the room yesterday.",
+        "were",
+        "With neither ... nor, the verb agrees with the nearer subject, the students.",
+        difficulty="medium",
         thinking="application",
+        created=REVISED,
     )
     b.mcq(
         "bangladesh_and_global_studies",
@@ -437,10 +523,13 @@ def build_junior() -> list[dict]:
         3,
         "জাতীয় প্রতীক",
         1,
-        "বাংলাদেশের জাতীয় ফুল কোনটি?",
-        ["শাপলা", "গোলাপ", "পদ্ম", "বেলি"],
+        "বাংলাদেশের জাতীয় প্রতীকে নিচের কোনটি নেই?",
+        ["দোয়েল", "ধানের শীষ", "পাটপাতা", "তারকা"],
         "ক",
-        "বাংলাদেশের জাতীয় ফুল শাপলা।",
+        "জাতীয় প্রতীকে আছে পানিতে ভাসমান শাপলা, দুই পাশে ধানের শীষ, ওপরে পাটপাতা ও চারটি তারকা। দোয়েল জাতীয় পাখি, কিন্তু প্রতীকে নেই।",
+        difficulty="medium",
+        thinking="comprehension",
+        created=REVISED,
     )
     b.short(
         "bangladesh_and_global_studies",
@@ -448,10 +537,13 @@ def build_junior() -> list[dict]:
         1,
         "রাজধানী",
         1,
-        "জাতীয় সংসদ ভবন কোন শহরে?",
-        "ঢাকা",
-        "জাতীয় সংসদ ভবন ঢাকায়।",
+        "মোগল সুবাদার ইসলাম খান ঢাকায় বাংলার রাজধানী স্থাপন করে সম্রাটের নামে শহরটির কী নাম দেন?",
+        "জাহাঙ্গীরনগর",
+        "তখন মোগল সম্রাট ছিলেন জাহাঙ্গীর, তাই নাম হয় জাহাঙ্গীরনগর।",
+        aliases=["জাহাঙ্গীর নগর", "jahangirnagar"],
+        difficulty="medium",
         thinking="knowledge",
+        created=REVISED,
     )
     _speed_question(b, c)
     balance_answer_keys(b.items, "junior")

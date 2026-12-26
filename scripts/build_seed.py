@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "data" / "private" / "source"))
 from seed_items import CHAPTERS, MCQ, SHORT, TOPICS  # noqa: E402
 from seed_srijonshil import SRIJONSHIL  # noqa: E402
 
+from physics_dev_revisions import apply_revisions  # noqa: E402
 from sikkha_arena import CANARY  # noqa: E402
 from sikkha_arena.loader import item_hash, write_jsonl  # noqa: E402
 from sikkha_arena.normalize import BN_LABELS  # noqa: E402
@@ -234,7 +235,7 @@ def main() -> int:
     if errs:
         print("\n".join(errs))
         return 1
-    dev = [it for it in items if it["split"] == "dev"]
+    dev = apply_revisions([it for it in items if it["split"] == "dev"])
     test = [it for it in items if it["split"] == "test"]
     write_jsonl(ROOT / "data" / "dev" / "dev.jsonl", dev)
     write_jsonl(ROOT / "data" / "private" / "test.jsonl", test)
